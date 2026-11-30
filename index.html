@@ -1,0 +1,1854 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#193a48">
+  <title>浮島信使</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #183340;
+  --muted-ink: #3a5660;
+  --navy: #1b4551;
+  --paper: #faf0d9;
+  --paper-light: #fff9eb;
+  --gold: #e9ad50;
+  --edge: rgba(29, 57, 61, .26);
+  --tint: #607878;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #9fc0ca; color: var(--ink); -webkit-tap-highlight-color: transparent; user-select: none; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, label:has(input:focus-visible) {
+  outline: 2px solid #216b72;
+  outline-offset: 4px;
+}
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#impact {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, transparent 38%, #ffe5a0 110%);
+  opacity: 0;
+}
+#impact.flash { animation: impact 450ms ease-out; }
+#impact.hurt { background: radial-gradient(ellipse at 50% 52%, transparent 40%, #cf675a 110%); }
+@keyframes impact { 0% { opacity: .64; } 100% { opacity: 0; } }
+
+.top-actions {
+  position: fixed;
+  top: calc(24px + var(--safe-top));
+  right: max(28px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(28, 61, 67, .29);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 249, 231, .91);
+  box-shadow: 0 2px 5px rgba(15, 35, 47, .10);
+  font-size: 13px;
+  font-weight: 750;
+}
+.icon-button:hover { background: #fffaf0; }
+.note { font-size: 21px; line-height: 1; }
+#sound[aria-pressed="true"] .note { text-decoration: line-through; }
+.pause-icon { height: 12px; width: 9px; border-inline: 2px solid currentColor; }
+
+.title-screen {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: calc(36px + var(--safe-top)) 4vw calc(34px + var(--safe-bottom)) clamp(44px, 7.1vw, 125px);
+  background: linear-gradient(90deg, rgba(251, 241, 215, .98) 0%, rgba(252, 241, 219, .93) 22%, rgba(253, 238, 215, .69) 34%, rgba(249, 235, 216, .09) 55%, transparent 66%);
+  pointer-events: none;
+}
+.title-content { width: min(374px, 100%); pointer-events: auto; }
+.title-mark, .dialog-symbol {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  height: 34px;
+}
+.title-mark i, .dialog-symbol i { display: block; width: 22px; height: 1px; background: #936a35; opacity: .69; }
+.title-mark b, .dialog-symbol b {
+  width: 20px;
+  height: 20px;
+  display: block;
+  position: relative;
+  transform: rotate(45deg);
+  border: 1px solid #997445;
+  box-shadow: inset 0 0 0 3px #faf0d9;
+  background: #d6a154;
+}
+.title-mark b::after, .dialog-symbol b::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: #f7d586;
+}
+h1, h2, p { margin: 0; }
+.title-content h1 {
+  max-width: 380px;
+  font-size: clamp(74px, 8.35vw, 132px);
+  line-height: .98;
+  letter-spacing: -.065em;
+  font-weight: 950;
+  color: #163c48;
+  text-shadow: 0 2px #fff3d7;
+}
+.title-content h1 span { display: block; }
+.synopsis {
+  max-width: 293px;
+  margin: 27px 0 24px;
+  color: #334f57;
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 650;
+}
+.menu-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.action {
+  min-height: 49px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+  padding: 0 18px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.action:active { transform: translateY(2px); }
+.action.primary {
+  color: #fff6de;
+  background: #204b56;
+  border-color: #163840;
+  box-shadow: 0 3px 0 #17353b;
+}
+.action.primary:hover { background: #2c626b; }
+.action.secondary { color: var(--ink); background: #fff7e4; border-color: var(--edge); }
+.action.secondary:hover { background: #fffbed; }
+.action[disabled] { opacity: .56; cursor: default; }
+.action [aria-hidden] { font-size: 22px; line-height: .8; color: #f4cb7c; }
+.menu-buttons #start { min-width: 160px; }
+.assist-option {
+  position: relative;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 6px;
+  margin-top: 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.assist-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.switch { position: relative; width: 33px; height: 19px; background: #8b9288; border-radius: 18px; }
+.switch::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff7e5;
+  top: 3px;
+  left: 3px;
+  transition: transform 150ms ease;
+}
+.assist-option input:checked + .switch { background: #3c7168; }
+.assist-option input:checked + .switch::after { transform: translateX(14px); }
+.menu-help { margin-top: 15px; font-size: 12px; font-weight: 680; color: #405c61; line-height: 2; }
+.menu-help > span { margin: 0 3px; }
+kbd {
+  display: inline-block;
+  border: 1px solid rgba(38, 65, 72, .27);
+  background: rgba(255, 251, 231, .55);
+  border-radius: 4px;
+  font-family: inherit;
+  font-weight: 800;
+  padding: 1px 5px;
+  line-height: 1.25;
+}
+.touch-help { display: none; }
+
+.mission {
+  position: fixed;
+  top: calc(24px + var(--safe-top));
+  left: max(28px, env(safe-area-inset-left));
+  z-index: 3;
+  width: 196px;
+  padding: 12px 14px 13px;
+  background: linear-gradient(136deg, rgba(255, 249, 232, .97), rgba(247, 234, 202, .94));
+  border: 1px solid var(--edge);
+  border-left: 3px solid #bf8948;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px #1e3c4430;
+  pointer-events: none;
+}
+.mission-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; font-weight: 800; color: #506565; }
+.health { color: #2b695e; font-size: 12px; white-space: nowrap; }
+.health.finite { color: #ab524c; font-size: 16px; line-height: 1; letter-spacing: 1px; }
+.mission h2 { margin: 6px 0 9px; font-size: 21px; line-height: 1.2; font-weight: 900; letter-spacing: .015em; }
+.energy-line { display: flex; align-items: center; gap: 9px; line-height: 1.1; color: #405659; font-size: 12px; font-weight: 800; }
+.shards { display: inline-flex; gap: 7px; padding: 0 2px; }
+.shards i { width: 8px; height: 8px; background: #e1dcc9; border: 1px solid #8b968e; transform: rotate(45deg); }
+.shards i.active { border-color: #9a622b; background: #f1b64f; box-shadow: 0 0 7px #ecba6a8a; }
+
+#toast {
+  position: fixed;
+  z-index: 3;
+  bottom: calc(84px + var(--safe-bottom));
+  left: 50%;
+  transform: translate(-50%, 6px);
+  max-width: min(88vw, 520px);
+  width: max-content;
+  max-height: 4.8em;
+  text-align: center;
+  pointer-events: none;
+  padding: 9px 16px;
+  border-radius: 7px;
+  border: 1px solid #fff7dc4f;
+  background: rgba(23, 52, 61, .91);
+  color: #fff3d5;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 750;
+  box-shadow: 0 4px 17px #1c344343;
+  opacity: 0;
+  transition: opacity 190ms ease, transform 190ms ease;
+}
+#toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.hints {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(28px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: max-content;
+  max-width: 96%;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: #2d4a54;
+  font-weight: 760;
+  background: #fff6dfdf;
+  border: 1px solid #34555732;
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.scrim {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(23, 49, 57, .23), rgba(16, 38, 51, .63));
+  padding: max(16px, var(--safe-top)) 16px max(16px, var(--safe-bottom));
+}
+.dialog {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 13px;
+  border: 1px solid #c9aa72;
+  padding: 29px 29px 27px;
+  background: linear-gradient(145deg, #fff8e6, #f5e8cb);
+  box-shadow: 0 0 0 5px #243b4577, 0 16px 60px #12263073;
+  outline: none;
+}
+.dialog-symbol { margin-bottom: 11px; }
+.dialog-meta { font-size: 12px; font-weight: 850; letter-spacing: .09em; color: #795329; margin-bottom: 5px; }
+.dialog h2 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; color: #1b4651; font-weight: 920; }
+#dialog-text { margin-top: 13px; line-height: 1.75; color: #354f55; font-weight: 650; font-size: 15px; }
+.dialog-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+#dialog-extra:not(:empty) { margin-top: 16px; color: #415b5c; font-size: 13px; font-weight: 650; line-height: 1.9; }
+#dialog-extra p + p { margin-top: 4px; }
+
+.touch-controls { position: fixed; z-index: 4; inset: 0; pointer-events: none; }
+.stick, .jump-button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: calc(24px + var(--safe-bottom));
+  color: #123c45;
+  border: 1px solid #2a58666b;
+  background: #fff0c88f;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 3px 13px #1b3c4661;
+}
+.stick { left: max(22px, env(safe-area-inset-left)); width: 103px; height: 103px; }
+.knob { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #397b7d; background: #d2e5d3; pointer-events: none; }
+.jump-button {
+  right: max(25px, env(safe-area-inset-right));
+  width: 82px;
+  height: 82px;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1;
+  align-content: center;
+  gap: 3px;
+}
+.jump-button span { font-size: 31px; line-height: 1; }
+.jump-button.active { background: #f0bc6b; }
+@media (pointer: coarse) {
+  .touch-help { display: block; }
+  .keyboard-help, .hints { display: none !important; }
+  #toast { bottom: calc(144px + var(--safe-bottom)); }
+}
+@media (max-width: 600px) {
+  .mission { left: 14px; top: calc(14px + var(--safe-top)); width: 159px; padding: 9px 10px; }
+  .mission h2 { font-size: 17px; }
+  .top-actions { top: calc(14px + var(--safe-top)); right: 14px; gap: 6px; }
+  .icon-button { min-width: 40px; padding: 0 9px; }
+  .tool-label { display: none; }
+  .hints { font-size: 10px; gap: 7px; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .title-screen {
+    align-items: end;
+    padding: max(65px, 11vh) max(24px, 8vw) calc(34px + var(--safe-bottom));
+    background: linear-gradient(0deg, #fcf0d9 5%, #fcf0d9ef 27%, #fcf0d9a8 48%, #fcf0d900 65%);
+  }
+  .title-mark { margin-bottom: 12px; }
+  .title-content h1 { font-size: clamp(49px, 13.2vw, 76px); }
+  .title-content h1 span { display: inline; }
+  .synopsis { font-size: 15px; margin-top: 16px; margin-bottom: 17px; }
+  .assist-option { margin-top: 17px; }
+  .menu-help { margin-top: 12px; }
+}
+@media (max-height: 590px) and (min-aspect-ratio: 4/5) {
+  .title-screen { padding-left: 6vw; }
+  .title-content h1 { font-size: clamp(42px, 11vh, 69px); }
+  .title-content h1 span { display: inline; }
+  .title-mark { margin-bottom: 9px; }
+  .synopsis { margin-top: 14px; margin-bottom: 13px; font-size: 14px; }
+  .menu-help { margin-top: 10px; }
+  .assist-option { margin-top: 13px; }
+  .dialog { padding: 17px 20px; }
+  .dialog-symbol { margin-bottom: 4px; }
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  body[data-mode="ending"] .scrim {
+    justify-items: start;
+    padding-left: clamp(36px, 7vw, 115px);
+    background: linear-gradient(90deg, #122833a8, #12283342 53%, #12283314);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body data-mode="menu">
+  <canvas id="world" tabindex="-1" aria-label="浮島遊戲畫面"></canvas>
+  <div id="impact" aria-hidden="true"></div>
+
+  <header class="top-actions" aria-label="遊戲選項">
+    <button id="sound" class="icon-button" type="button" aria-label="將聲音靜音" aria-pressed="false">
+      <span class="note" aria-hidden="true">♪</span><span id="sound-label" class="tool-label">聲音</span>
+    </button>
+    <button id="pause" class="icon-button" type="button" aria-label="暫停遊戲" hidden>
+      <span class="pause-icon" aria-hidden="true"></span><span class="tool-label">暫停</span>
+    </button>
+  </header>
+
+  <main id="menu" class="title-screen" aria-labelledby="game-title">
+    <div class="title-content">
+      <div class="title-mark" aria-hidden="true"><i></i><b></b><i></i></div>
+      <h1 id="game-title">浮島<span>信使</span></h1>
+      <p class="synopsis">雲海的航線熄滅了。穿過三座島群，尋回散落的能源，重新點亮天穹燈塔。</p>
+      <div class="menu-buttons">
+        <button id="continue" class="primary action" type="button" hidden>繼續航行 <span aria-hidden="true">→</span></button>
+        <button id="start" class="primary action" type="button"><span id="start-label">開始冒險</span><span aria-hidden="true">→</span></button>
+      </div>
+      <label class="assist-option">
+        <input id="assist" type="checkbox" checked>
+        <span class="switch" aria-hidden="true"></span>
+        <span>無限血量</span>
+      </label>
+      <p class="menu-help keyboard-help"><kbd>WASD</kbd> 或方向鍵移動 <span aria-hidden="true">·</span> <kbd>空白鍵</kbd> 跳躍</p>
+      <p class="menu-help touch-help">左側搖桿移動 <span aria-hidden="true">·</span> 右側按鈕跳躍</p>
+    </div>
+  </main>
+
+  <aside id="hud" class="mission" aria-label="關卡進度" hidden>
+    <div class="mission-top"><span id="level-number">第 1／3 關</span><span id="health" class="health">∞</span></div>
+    <h2 id="level-name"></h2>
+    <div class="energy-line">
+      <div class="shards" id="shards" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span id="energy-status">能源 0／3</span>
+    </div>
+  </aside>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="hints" class="hints" aria-label="快捷操作" hidden>
+    <span><kbd>空白鍵</kbd> 跳躍</span>
+    <span>拖曳調整視角</span>
+    <span><kbd>C</kbd> 回正</span>
+    <span><kbd>R</kbd> 返回檢查點</span>
+  </div>
+  <div id="touch-controls" class="touch-controls" hidden>
+    <div id="stick" class="stick" aria-label="移動搖桿"><div id="knob" class="knob"></div></div>
+    <button id="jump" class="jump-button" type="button" aria-label="跳躍"><span aria-hidden="true">↑</span>跳躍</button>
+  </div>
+
+  <div id="scrim" class="scrim" hidden>
+    <section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text" tabindex="-1">
+      <div class="dialog-symbol" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p id="dialog-meta" class="dialog-meta" hidden></p>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <div id="dialog-extra"></div>
+      <div id="dialog-actions" class="dialog-actions"></div>
+    </section>
+  </div>
+
+  <script>
+(() => {
+  // audio.mjs
+  var tunes = [
+    {
+      beat: 0.47,
+      lead: [
+        74,
+        0,
+        78,
+        81,
+        76,
+        0,
+        74,
+        69,
+        71,
+        0,
+        74,
+        76,
+        78,
+        0,
+        76,
+        0,
+        74,
+        0,
+        78,
+        81,
+        83,
+        0,
+        81,
+        78,
+        76,
+        0,
+        73,
+        76,
+        74,
+        0,
+        0,
+        0
+      ],
+      bass: [50, 55, 47, 57, 50, 55, 57, 50]
+    },
+    {
+      beat: 0.51,
+      lead: [
+        72,
+        76,
+        0,
+        79,
+        77,
+        0,
+        76,
+        72,
+        74,
+        0,
+        77,
+        81,
+        79,
+        0,
+        76,
+        0,
+        72,
+        76,
+        79,
+        84,
+        81,
+        0,
+        77,
+        76,
+        74,
+        0,
+        77,
+        79,
+        76,
+        72,
+        0,
+        0
+      ],
+      bass: [48, 53, 50, 55, 45, 53, 55, 48]
+    },
+    {
+      beat: 0.55,
+      lead: [
+        69,
+        0,
+        72,
+        76,
+        79,
+        0,
+        76,
+        0,
+        74,
+        0,
+        77,
+        81,
+        84,
+        0,
+        81,
+        0,
+        79,
+        0,
+        76,
+        72,
+        74,
+        0,
+        77,
+        79,
+        81,
+        0,
+        83,
+        76,
+        81,
+        0,
+        0,
+        0
+      ],
+      bass: [45, 48, 50, 53, 48, 50, 52, 45]
+    }
+  ], effects = {
+    jump: [[60, 0, 0.11, "triangle", 0.06, 69]],
+    land: [[42, 0, 0.09, "sine", 0.036, 35]],
+    crystal: [[76, 0, 0.15], [83, 0.045, 0.19], [88, 0.095, 0.24]],
+    checkpoint: [[62, 0, 0.25], [69, 0.07, 0.24], [74, 0.14, 0.28]],
+    unlock: [[67, 0, 0.31], [74, 0.09, 0.3], [78, 0.18, 0.31], [81, 0.25, 0.42]],
+    respawn: [[69, 0, 0.19, "triangle", 0.045, 54], [62, 0.15, 0.19, "sine", 0.04]],
+    hit: [[52, 0, 0.16, "square", 0.032, 42]],
+    defeat: [[55, 0, 0.26], [52, 0.17, 0.28], [45, 0.36, 0.38]],
+    finish: [[74, 0, 0.39], [78, 0.1, 0.34], [81, 0.2, 0.35], [86, 0.31, 0.58]],
+    victory: [[69, 0, 0.3], [74, 0.1, 0.4], [78, 0.22, 0.47], [81, 0.34, 0.52], [86, 0.5, 0.85], [74, 0.5, 0.95]],
+    click: [[67, 0, 0.08, "triangle", 0.035]]
+  }, hz = (pitch) => 440 * 2 ** ((pitch - 69) / 12), GameAudio = class {
+    constructor(muted) {
+      this.muted = muted, this.playing = !1, this.track = 0, this.note = 0, this.nextNote = 0;
+    }
+    async unlock() {
+      let Context = window.AudioContext || window.webkitAudioContext;
+      if (Context && (this.context || (this.context = new Context(), this.master = this.context.createGain(), this.master.gain.value = this.muted ? 0 : 0.66, this.master.connect(this.context.destination), this.music = this.context.createGain(), this.music.gain.value = this.playing ? 0.75 : 0, this.music.connect(this.master)), this.context.state === "suspended"))
+        try {
+          await this.context.resume();
+        } catch {
+        }
+    }
+    setMuted(muted) {
+      this.muted = muted, this.context && this.master.gain.setTargetAtTime(muted ? 0 : 0.66, this.context.currentTime, 0.035);
+    }
+    setTrack(index) {
+      this.track = index, this.note = 0, this.nextNote = this.context?.currentTime || 0;
+    }
+    setPlaying(playing) {
+      this.playing = playing, this.context && (this.music.gain.setTargetAtTime(playing ? 0.75 : 0, this.context.currentTime, 0.08), playing && (this.nextNote = this.context.currentTime + 0.04));
+    }
+    tone(pitch, time, duration, wave, volume, output, endPitch) {
+      let oscillator = this.context.createOscillator(), gain = this.context.createGain();
+      oscillator.type = wave, oscillator.frequency.setValueAtTime(hz(pitch), time), endPitch && oscillator.frequency.exponentialRampToValueAtTime(hz(endPitch), time + duration * 0.8), gain.gain.setValueAtTime(1e-4, time), gain.gain.exponentialRampToValueAtTime(volume, time + 0.016), gain.gain.exponentialRampToValueAtTime(1e-4, time + duration), oscillator.connect(gain).connect(output), oscillator.start(time), oscillator.stop(time + duration + 0.01);
+    }
+    effect(name) {
+      if (!(!this.context || this.context.state !== "running" || this.muted))
+        for (let [pitch, delay, duration, wave = "triangle", volume = 0.073, endPitch] of effects[name] || [])
+          this.tone(pitch, this.context.currentTime + delay, duration, wave, volume, this.master, endPitch);
+    }
+    tick() {
+      if (!this.playing || !this.context || this.context.state !== "running") return;
+      let now = this.context.currentTime, tune = tunes[this.track];
+      for (this.nextNote < now - 0.25 && (this.nextNote = now + 0.035); this.nextNote < now + 0.095; ) {
+        let time = Math.max(now, this.nextNote), note = this.note % tune.lead.length, pitch = tune.lead[note], bass = tune.bass[Math.floor(note / 4)];
+        pitch && this.tone(pitch, time, tune.beat * 0.83, "triangle", 0.038, this.music), note % 4 === 0 && this.tone(bass, time, tune.beat * 1.8, "sine", 0.063, this.music), note % 4 === 2 && this.tone(bass + 19, time, tune.beat * 0.64, "sine", 0.034, this.music), this.nextNote += tune.beat / 2, this.note += 1;
+      }
+    }
+  };
+
+  // mesh.mjs
+  var clamp = (number, min, max) => Math.max(min, Math.min(max, number)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], scale = (v, amount) => [v[0] * amount, v[1] * amount, v[2] * amount], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], unit = (v) => scale(v, 1 / (Math.hypot(...v) || 1));
+  function color(hex) {
+    let number = Number.parseInt(hex.slice(1), 16);
+    return [number >> 16, number >> 8 & 255, number & 255].map((channel) => channel / 255);
+  }
+  var tint = (value, light) => value.map((channel) => clamp(channel * light, 0, 1)), mix = (a, b, t) => a.map((channel, index) => lerp(channel, b[index], t));
+  function random(seed) {
+    return () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0, seed / 4294967296);
+  }
+  function bevelRing(width, depth, bevel, y) {
+    let x = width / 2, z = depth / 2, edge = Math.min(bevel, x * 0.32, z * 0.32);
+    return [
+      [-x + edge, y, z],
+      [-x, y, z - edge],
+      [-x, y, -z + edge],
+      [-x + edge, y, -z],
+      [x - edge, y, -z],
+      [x, y, -z + edge],
+      [x, y, z - edge],
+      [x - edge, y, z]
+    ];
+  }
+  var Mesh = class {
+    constructor() {
+      this.data = [];
+    }
+    face(a, b, c, rgb) {
+      let normal = cross(sub(b, a), sub(c, a));
+      if (dot(normal, normal) < 1e-8) return;
+      let n = unit(normal);
+      for (let vertex of [a, b, c]) this.data.push(...vertex, ...n, ...rgb);
+    }
+    quad(a, b, c, d, rgb) {
+      this.face(a, b, c, rgb), this.face(a, c, d, rgb);
+    }
+    sides(top, bottom, rgb, vary = 0) {
+      for (let i = 0; i < top.length; i++) {
+        let next = (i + 1) % top.length, shade = 1 + Math.sin(i * 4.1) * vary;
+        this.quad(top[i], top[next], bottom[next], bottom[i], tint(rgb, shade));
+      }
+    }
+    cap(ring, center, rgb, up = !0, vary = 0) {
+      for (let i = 0; i < ring.length; i++) {
+        let next = (i + 1) % ring.length, shade = 1 + Math.sin(i * 7.4) * vary;
+        this.face(center, ring[up ? next : i], ring[up ? i : next], tint(rgb, shade));
+      }
+    }
+    box(x, y, z, width, height, depth, rgb) {
+      let top = bevelRing(width, depth, 0, y + height / 2).filter((_, index) => index % 2 === 0).map((v) => add(v, [x, 0, z])), bottom = top.map((v) => add(v, [0, -height, 0]));
+      this.sides(top, bottom, rgb, 0.025), this.cap(top, [x, y + height / 2, z], rgb), this.cap(bottom, [x, y - height / 2, z], rgb, !1);
+    }
+    beam(from, to, lowerRadius, upperRadius, rgb, sides = 8) {
+      let vertical = unit(sub(to, from)), horizontal = unit(cross(Math.abs(vertical[2]) > 0.88 ? [0, 1, 0] : [0, 0, 1], vertical)), depth = cross(horizontal, vertical), ring = (center, radius) => Array.from({ length: sides }, (_, i) => {
+        let angle = i * TAU / sides;
+        return add(center, add(scale(horizontal, radius * Math.cos(angle)), scale(depth, radius * Math.sin(angle))));
+      }), top = ring(to, upperRadius), bottom = ring(from, lowerRadius);
+      this.sides(top, bottom, rgb, 0.05), this.cap(top, to, rgb), this.cap(bottom, from, rgb, !1);
+    }
+    cylinder(x, y, z, r0, r1, height, rgb, sides = 8) {
+      this.beam([x, y, z], [x, y + height, z], r0, r1, rgb, sides);
+    }
+    ellipsoid(x, y, z, width, height, depth, rgb, segments = 8, bands = 5) {
+      let prev = null;
+      for (let band = 0; band <= bands; band++) {
+        let latitude = Math.PI * band / bands, ring = Array.from({ length: segments }, (_, i) => {
+          let angle = TAU * (i + (band % 2 ? 0.26 : 0)) / segments;
+          return [
+            x + width * Math.sin(latitude) * Math.cos(angle),
+            y + height * Math.cos(latitude),
+            z + depth * Math.sin(latitude) * Math.sin(angle)
+          ];
+        });
+        prev && this.sides(prev, ring, rgb, 0.045), prev = ring;
+      }
+    }
+    diamond(x, y, z, radius, height, rgb, edges = 6) {
+      let ring = Array.from({ length: edges }, (_, i) => {
+        let angle = TAU * i / edges;
+        return [x + radius * Math.cos(angle), y, z + radius * Math.sin(angle)];
+      });
+      this.cap(ring, [x, y + height, z], tint(rgb, 1.1), !0, 0.15), this.cap(ring, [x, y - height, z], tint(rgb, 0.81), !1, 0.15);
+    }
+    torus(x, y, z, radius, tube, rgb, segments = 22, edges = 6) {
+      let cell = (i, j) => {
+        let around = TAU * i / segments, section = TAU * j / edges, outer = radius + tube * Math.cos(section);
+        return [x + outer * Math.cos(around), y + outer * Math.sin(around), z + tube * Math.sin(section)];
+      };
+      for (let i = 0; i < segments; i++)
+        for (let j = 0; j < edges; j++)
+          this.quad(cell(i, j), cell(i + 1, j), cell(i + 1, j + 1), cell(i, j + 1), rgb);
+    }
+  };
+
+  // graphics.mjs
+  function uniformLocations(gl, program2, names) {
+    return Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program2, name)]));
+  }
+  function program(gl, vertex, fragment) {
+    let result = gl.createProgram();
+    for (let [source, type] of [[vertex, gl.VERTEX_SHADER], [fragment, gl.FRAGMENT_SHADER]]) {
+      let shader = gl.createShader(type);
+      if (gl.shaderSource(shader, source), gl.compileShader(shader), !gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(result, shader), gl.deleteShader(shader);
+    }
+    if (gl.linkProgram(result), !gl.getProgramParameter(result, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(result));
+    return result;
+  }
+  function matrixProduct(a, b) {
+    let result = new Float32Array(16);
+    for (let col = 0; col < 4; col++)
+      for (let row = 0; row < 4; row++)
+        result[4 * col + row] = a[row] * b[4 * col] + a[row + 4] * b[4 * col + 1] + a[row + 8] * b[4 * col + 2] + a[row + 12] * b[4 * col + 3];
+    return result;
+  }
+  function perspective(tangent, aspect) {
+    return new Float32Array([
+      1 / (tangent * aspect),
+      0,
+      0,
+      0,
+      0,
+      1 / tangent,
+      0,
+      0,
+      0,
+      0,
+      -(235 + 0.11) / (235 - 0.11),
+      -1,
+      0,
+      0,
+      -470 * 0.11 / (235 - 0.11),
+      0
+    ]);
+  }
+  function basis(right, up, depth, position) {
+    return new Float32Array([
+      ...right,
+      0,
+      ...up,
+      0,
+      ...depth,
+      0,
+      ...position,
+      1
+    ]);
+  }
+  function transform(x = 0, y = 0, z = 0, yaw = 0, sx = 1, sy = sx, sz = sx) {
+    let sine = Math.sin(yaw), cosine = Math.cos(yaw);
+    return basis([sx * cosine, 0, -sx * sine], [0, sy, 0], [sz * sine, 0, sz * cosine], [x, y, z]);
+  }
+  function rotatePart(parent, x, y, z, pitch, roll = 0) {
+    let sine = Math.sin(pitch), cosine = Math.cos(pitch), skew = Math.sin(roll), upright = Math.cos(roll);
+    return matrixProduct(parent, basis(
+      [upright, skew, 0],
+      [-skew * cosine, upright * cosine, sine],
+      [skew * sine, -upright * sine, cosine],
+      [x, y, z]
+    ));
+  }
+  var vertexSource = [
+    "attribute vec3 aPosition, aNormal, aColor;",
+    "uniform mat4 uModel, uCamera;",
+    "varying vec3 vPosition, vNormal, vColor, vLocal;",
+    "void main(){",
+    "  vec4 world = uModel * vec4(aPosition, 1.0);",
+    "  vPosition = world.xyz; vNormal = normalize(mat3(uModel) * aNormal);",
+    "  vColor = aColor; vLocal = aPosition;",
+    "  gl_Position = uCamera * world;",
+    "}"
+  ].join(`
+`), fragmentSource = [
+    "precision mediump float;",
+    "uniform vec3 uEye, uFog, uLight, uShade, uTint;",
+    "uniform float uOpacity, uEffect, uGlow, uTime;",
+    "varying vec3 vPosition, vNormal, vColor, vLocal;",
+    "float puff(vec2 p, vec2 center, vec2 dims){",
+    "  return 1.0 - smoothstep(0.28, 1.0, length((p-center)/dims));",
+    "}",
+    "void main(){",
+    "  float alpha = uOpacity;",
+    "  vec3 lit = vColor;",
+    "  vec2 xy = vLocal.xy;",
+    "  if(uEffect < 0.5){",
+    "    vec3 n = normalize(vNormal);",
+    "    float sun = max(0.0, dot(n,normalize(vec3(0.48, 0.85, 0.30))));",
+    "    float sky = max(n.y, 0.0);",
+    "    vec3 shadow = mix(uShade, vec3(0.78,0.81,0.86), 0.50);",
+    "    lit *= shadow*(0.71+0.12*sky) + uLight*(0.39*sun+0.15);",
+    "    lit = mix(lit, min(vColor*1.17+0.05,1.0), uGlow);",
+    "  } else if(uEffect < 1.5){",
+    "    alpha *= pow(max(0.0, 1.0-length(vLocal.xz)), 1.7); lit = uTint;",
+    "  } else if(uEffect < 2.5){",
+    "    alpha *= pow(max(0.0, 1.0-length(xy)), 2.15); lit = uTint;",
+    "  } else if(uEffect < 3.5){",
+    "    float r = length(xy);",
+    "    float phase = atan(xy.y, xy.x);",
+    "    float arcs = 0.53 + 0.26*cos(24.0*r + phase*2.0 + uTime*2.65)",
+    "                       + 0.12*sin(4.0*phase-uTime*2.0);",
+    "    alpha *= (1.0-smoothstep(0.83,1.0,r))*arcs; lit = mix(uTint, vec3(0.98,1.0,0.92), arcs*0.6);",
+    "  } else {",
+    "    float p = max(puff(xy,vec2(-0.46,-0.12),vec2(0.51,0.46)),puff(xy,vec2(-0.13,0.1),vec2(0.54,0.66)));",
+    "    p = max(p,puff(xy,vec2(0.26,0.11),vec2(0.52,0.66)));",
+    "    p = max(p,puff(xy,vec2(0.57,-0.1),vec2(0.44,0.43)));",
+    "    p = max(p,puff(xy,vec2(0.0,-0.22),vec2(0.95,0.31)));",
+    "    alpha *= p; lit = mix(vec3(0.74,0.82,0.92),uTint,smoothstep(-0.56,0.43,xy.y));",
+    "  }",
+    "  float distance = length(vPosition-uEye);",
+    "  float fog = 1.0-exp(-distance*distance*0.00019);",
+    "  gl_FragColor = vec4(mix(lit, uFog, fog * 0.90), alpha);",
+    "}"
+  ].join(`
+`), skyVert = [
+    "attribute vec2 aCorner;",
+    "varying vec2 vCorner;",
+    "void main(){vCorner=aCorner; gl_Position=vec4(aCorner, 0.0, 1.0);}"
+  ].join(`
+`), skyFrag = [
+    "precision mediump float;",
+    "uniform vec3 uRight, uUp, uForward, uSky, uHorizon, uLow, uSun;",
+    "uniform vec2 uTan;",
+    "uniform float uStars;",
+    "varying vec2 vCorner;",
+    "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*4375.85);}",
+    "void main(){",
+    "  vec3 view=normalize(uForward+uRight*vCorner.x*uTan.x+uUp*vCorner.y*uTan.y);",
+    "  float height=view.y;",
+    "  vec3 base=mix(uHorizon,uSky,pow(clamp(height*1.72,0.0,1.0),0.61));",
+    "  base=mix(base,uLow,smoothstep(-0.02,0.72,-height));",
+    "  vec3 sun=normalize(vec3(0.47,0.14,-1.0));",
+    "  float angle=length(view-sun);",
+    "  base=mix(base,uSun,0.49*exp(-angle*angle*7.0));",
+    "  base=mix(base,uSun,0.94*(1.0-smoothstep(0.070,0.076,angle)));",
+    "  vec2 uv=view.xy*126.0;",
+    "  vec2 pixel=fract(uv)-vec2(0.37,0.62);",
+    "  float star=step(0.987,h(floor(uv)))*(1.0-smoothstep(0.02,0.19,length(pixel)));",
+    "  base+=star*vec3(1.0,0.91,0.77)*uStars*smoothstep(0.15,0.47,height);",
+    "  base+=0.008*sin(height*94.0)*exp(-angle*angle*1.2);",
+    "  gl_FragColor=vec4(base,1.0);",
+    "}"
+  ].join(`
+`), Graphics = class {
+    constructor(canvas) {
+      this.canvas = canvas;
+      let gl = canvas.getContext("webgl", { antialias: !0, alpha: !1, powerPreference: "high-performance" });
+      if (!gl) throw Error("WebGL is unavailable");
+      this.gl = gl, this.worldProgram = program(gl, vertexSource, fragmentSource), this.skyProgram = program(gl, skyVert, skyFrag), this.position = gl.getAttribLocation(this.worldProgram, "aPosition"), this.normal = gl.getAttribLocation(this.worldProgram, "aNormal"), this.rgb = gl.getAttribLocation(this.worldProgram, "aColor"), this.corner = gl.getAttribLocation(this.skyProgram, "aCorner"), this.world = uniformLocations(
+        gl,
+        this.worldProgram,
+        ["uModel", "uCamera", "uEye", "uFog", "uLight", "uShade", "uTint", "uOpacity", "uEffect", "uGlow", "uTime"]
+      ), this.sky = uniformLocations(
+        gl,
+        this.skyProgram,
+        ["uRight", "uUp", "uForward", "uSky", "uHorizon", "uLow", "uSun", "uTan", "uStars"]
+      ), this.quad = gl.createBuffer(), gl.bindBuffer(gl.ARRAY_BUFFER, this.quad), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW), this.blending = !1, gl.clearDepth(1), gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    model(mesh) {
+      let gl = this.gl, buffer = gl.createBuffer();
+      return gl.bindBuffer(gl.ARRAY_BUFFER, buffer), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.data), gl.STATIC_DRAW), { buffer, length: mesh.data.length / 9 };
+    }
+    release(model) {
+      this.gl.deleteBuffer(model.buffer);
+    }
+    resize() {
+      let gl = this.gl, ratio = Math.min(devicePixelRatio || 1, 1.65, 1800 / innerWidth), width = Math.max(1, Math.round(innerWidth * ratio)), height = Math.max(1, Math.round(innerHeight * ratio));
+      (this.canvas.width !== width || this.canvas.height !== height) && (this.canvas.width = width, this.canvas.height = height), gl.viewport(0, 0, width, height);
+    }
+    begin(eye, target, theme, time) {
+      let gl = this.gl;
+      this.resize();
+      let aspect = this.canvas.width / this.canvas.height, tangent = aspect < 0.82 ? 0.63 : 0.47, forward = unit(sub(target, eye)), right = unit(cross(forward, [0, 1, 0])), up = cross(right, forward), view2 = new Float32Array([
+        right[0],
+        up[0],
+        -forward[0],
+        0,
+        right[1],
+        up[1],
+        -forward[1],
+        0,
+        right[2],
+        up[2],
+        -forward[2],
+        0,
+        -dot(right, eye),
+        -dot(up, eye),
+        dot(forward, eye),
+        1
+      ]);
+      this.right = right, this.up = up, this.forward = forward, gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT), gl.useProgram(this.skyProgram), gl.disable(gl.DEPTH_TEST), gl.disable(gl.BLEND), gl.bindBuffer(gl.ARRAY_BUFFER, this.quad), gl.enableVertexAttribArray(this.corner), gl.vertexAttribPointer(this.corner, 2, gl.FLOAT, !1, 0, 0);
+      let sky = this.sky;
+      gl.uniform3fv(sky.uRight, right), gl.uniform3fv(sky.uUp, up), gl.uniform3fv(sky.uForward, forward), gl.uniform3fv(sky.uSky, theme.sky), gl.uniform3fv(sky.uHorizon, theme.horizon), gl.uniform3fv(sky.uLow, theme.low), gl.uniform3fv(sky.uSun, theme.sun), gl.uniform2f(sky.uTan, tangent * aspect, tangent), gl.uniform1f(sky.uStars, theme.stars), gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4), gl.enable(gl.DEPTH_TEST), gl.useProgram(this.worldProgram), gl.uniformMatrix4fv(this.world.uCamera, !1, matrixProduct(perspective(tangent, aspect), view2)), gl.uniform3fv(this.world.uEye, eye), gl.uniform3fv(this.world.uFog, theme.fog), gl.uniform3fv(this.world.uLight, theme.light), gl.uniform3fv(this.world.uShade, theme.shade), gl.uniform1f(this.world.uTime, time);
+    }
+    translucent(active) {
+      let gl = this.gl;
+      active ? gl.enable(gl.BLEND) : gl.disable(gl.BLEND), gl.depthMask(!active);
+    }
+    draw(model, matrix, options = {}) {
+      let gl = this.gl, u = this.world;
+      gl.bindBuffer(gl.ARRAY_BUFFER, model.buffer);
+      for (let [index, offset] of [[this.position, 0], [this.normal, 12], [this.rgb, 24]])
+        gl.enableVertexAttribArray(index), gl.vertexAttribPointer(index, 3, gl.FLOAT, !1, 36, offset);
+      gl.uniformMatrix4fv(u.uModel, !1, matrix), gl.uniform1f(u.uOpacity, options.opacity ?? 1), gl.uniform1f(u.uEffect, options.effect || 0), gl.uniform1f(u.uGlow, options.glow || 0), gl.uniform3fv(u.uTint, options.tint || [1, 1, 1]), gl.drawArrays(gl.TRIANGLES, 0, model.length);
+    }
+    billboard(position, width, height) {
+      return basis(scale(this.right, width), scale(this.up, height), scale(this.forward, -1), position);
+    }
+  };
+
+  // levels.mjs
+  var island = (id, x, z, width, depth, y, details = {}) => ({
+    id,
+    x,
+    z,
+    width,
+    depth,
+    y,
+    ...details
+  }), crystal = (island2, x = 0, z = 0) => ({ island: island2, x, z }), levels = [
+    {
+      name: "\u6668\u98A8\u7FA4\u5CF6",
+      introduction: "\u8E0F\u4E0A\u6668\u98A8\u822A\u7DDA\uFF0C\u6536\u9F4A\u4E09\u9846\u80FD\u6E90\uFF0C\u958B\u555F\u5C0D\u5CB8\u7684\u50B3\u9001\u9580\u3002",
+      seed: 34,
+      theme: {
+        sky: "#509bbd",
+        horizon: "#f8dfbb",
+        low: "#a3c6cd",
+        fog: "#b6d2d8",
+        sun: "#fff0c4",
+        light: "#fff2da",
+        shade: "#a8cde1",
+        grass: "#88b677",
+        trim: "#cfd79c",
+        earth: "#b69776",
+        rock: "#666c76",
+        leaves: "#5eaa84",
+        leafLight: "#b9d58a",
+        water: "#abdde3",
+        accent: "#d5aa66",
+        cloud: "#fff6e6",
+        background: "#7ba6b2",
+        stars: 0
+      },
+      islands: [
+        island("start", 0, 2, 10, 9, 0, { site: "post" }),
+        island("bank", 0.2, -8.6, 8.2, 6.8, 0.26, { site: "garden" }),
+        island("fern", -3.2, -17.2, 7.6, 7.2, 0.62, { site: "tree" }),
+        island("camp", -1.2, -26.3, 9.4, 7.3, 0.86, { site: "checkpoint" }),
+        island("sun", 2.9, -35.7, 8.1, 7.2, 1.08, { site: "wind" }),
+        island("gate", 1.6, -45.7, 11.7, 8.2, 1.28, { site: "portal" })
+      ],
+      crystals: [crystal("bank", 0.25), crystal("fern", -0.45, 0.05), crystal("sun", 0.1, -0.45)],
+      hazards: []
+    },
+    {
+      name: "\u6D41\u96F2\u68E7\u6A4B",
+      introduction: "\u7B49\u68E7\u6A4B\u9760\u8FD1\uFF0C\u518D\u642D\u4E58\u5347\u964D\u5E73\u53F0\u7A7F\u904E\u96F2\u8C37\u3002",
+      seed: 170,
+      theme: {
+        sky: "#7f77ad",
+        horizon: "#ffcfaa",
+        low: "#b7aaca",
+        fog: "#c7b5ca",
+        sun: "#ffe1b5",
+        light: "#ffead3",
+        shade: "#b8b4ed",
+        grass: "#a8a08d",
+        trim: "#e0c5a5",
+        earth: "#b8969b",
+        rock: "#776580",
+        leaves: "#bd8185",
+        leafLight: "#e6bba0",
+        water: "#e7b9cd",
+        accent: "#fac68c",
+        cloud: "#ffeade",
+        background: "#a192b0",
+        stars: 0.14
+      },
+      islands: [
+        island("start", 0, 2, 9.5, 8, 0, { site: "post" }),
+        island("lookout", -2, -7.7, 8.5, 6.6, 0.24, { site: "tree" }),
+        island("bridge", -0.25, -16.6, 7.5, 6, 0.43, {
+          site: "carrier",
+          motion: { axis: "x", amount: 3.1, period: 5.8, phase: 0.2 }
+        }),
+        island("camp", 2.3, -25.9, 10, 7.3, 0.67, { site: "checkpoint" }),
+        island("lift", 3.6, -35, 7.5, 6.5, 0.94, {
+          site: "carrier",
+          motion: { axis: "y", amount: 0.73, period: 4.8, phase: 1.2 }
+        }),
+        island("dock", -0.2, -44.9, 9.6, 7.6, 1.42, { site: "wind" }),
+        island("gate", -1.25, -54.9, 11.3, 8.5, 1.58, { site: "portal" })
+      ],
+      crystals: [crystal("lookout", 0.1), crystal("camp", -1.4, -1.5), crystal("dock", 1.05, -0.55)],
+      hazards: []
+    },
+    {
+      name: "\u5929\u7A79\u71C8\u5854",
+      introduction: "\u8DF3\u904E\u5DE1\u904A\u96FB\u5F27\uFF0C\u5E36\u8457\u4E09\u9846\u80FD\u6E90\u9EDE\u4EAE\u5929\u7A79\u71C8\u5854\u3002",
+      seed: 201,
+      theme: {
+        sky: "#3d497f",
+        horizon: "#f5b698",
+        low: "#8586b3",
+        fog: "#a69cb9",
+        sun: "#ffdbbf",
+        light: "#ffdfbf",
+        shade: "#adb5ef",
+        grass: "#7c92aa",
+        trim: "#b9b5c8",
+        earth: "#a891ac",
+        rock: "#5e638b",
+        leaves: "#88a6ae",
+        leafLight: "#c6c7ea",
+        water: "#bacdf6",
+        accent: "#efae83",
+        cloud: "#f4d5d7",
+        background: "#8c88ad",
+        stars: 0.75
+      },
+      islands: [
+        island("start", 0, 2, 10, 8.4, 0, { site: "post" }),
+        island("sweep", 1.1, -7.65, 9.7, 7, 0.27, { site: "signal" }),
+        island("step", 3.65, -14.9, 7.4, 5.25, 0.65, { site: "garden" }),
+        island("cross", 0.35, -22.25, 7.35, 5.5, 0.93, { site: "wind" }),
+        island("camp", -2.3, -30.2, 9.6, 6.7, 1.15, { site: "checkpoint" }),
+        island("gust", 1.25, -39.4, 9.7, 7.25, 1.52, {
+          site: "signal",
+          motion: { axis: "x", amount: 0.73, period: 5.7, phase: 0.25 }
+        }),
+        island("rise", 2.8, -48.2, 7.55, 6.3, 1.76, {
+          site: "carrier",
+          motion: { axis: "y", amount: 0.34, period: 4, phase: 1.7 }
+        }),
+        island("gate", 0.15, -58.45, 13.6, 9.65, 2.04, { site: "beacon" })
+      ],
+      crystals: [crystal("sweep", 1.4, -1.2), crystal("camp", 0, -1.45), crystal("gust", -0.05, -1.25)],
+      hazards: [
+        { island: "sweep", centerX: 0, z: 0.8, amount: 3.55, period: 3.7, phase: 1.3 },
+        { island: "gust", centerX: 0, z: 0.5, amount: 3.65, period: 3.25, phase: 3.4 }
+      ]
+    }
+  ], MAX_HEALTH = 3, FIXED_STEP = 1 / 120, JUMP_SPEED = 9.65, MOVE_SPEED = 7.35, GRAVITY = 24, PLAYER_RADIUS = 0.28, PORTAL_Z = -0.75;
+
+  // scene.mjs
+  var ORIGIN = transform(), INK = color("#23384b"), BRASS = color("#edb766"), CREAM = color("#ffedc9"), GOLD = color("#ffc362"), PALE_GOLD = color("#fff1aa"), TEAL = color("#69d6c5"), CORAL = color("#ff9d92"), WATER_BRIGHT = color("#e1fcf5");
+  function groundShape(mesh, width, depth, theme, rng, accent) {
+    let surface = bevelRing(width, depth, 0.53, 0), bevel = bevelRing(width * 1.014, depth * 1.014, 0.58, -0.14), roots = bevelRing(width * 0.94, depth * 0.92, 0.66, -0.43), middle = bevelRing(width * 0.76, depth * 0.72, 0.65, -1), end = bevelRing(width * 0.37, depth * 0.31, 0.44, -2.35), detail = Math.min(width / 8, depth / 7);
+    for (let point of middle) point[1] += (rng() - 0.5) * 0.38;
+    for (let point of end)
+      point[0] += (rng() - 0.5) * 0.62, point[1] += (rng() - 0.5) * 0.76 * detail, point[2] += (rng() - 0.5) * 0.62;
+    mesh.cap(surface, [0, 0, 0], theme.grass, !0, 0.045), mesh.sides(surface, bevel, accent || theme.trim, 0.09), mesh.sides(bevel, roots, tint(theme.grass, 0.83), 0.08), mesh.sides(roots, middle, theme.earth, 0.14), mesh.sides(middle, end, theme.rock, 0.21), mesh.cap(end, [0.18, -2.93, -0.12], tint(theme.rock, 0.82), !1, 0.19);
+  }
+  function diamondPaving(mesh, x, z, radius, rgb, y = 0.016) {
+    mesh.quad(
+      [x, y, z + radius],
+      [x + radius * 0.7, y, z],
+      [x, y, z - radius],
+      [x - radius * 0.7, y, z],
+      rgb
+    );
+  }
+  function terrainDetail(mesh, platform, theme, rng) {
+    let { width, depth } = platform, specks = 14 + Math.round(width);
+    for (let index = 0; index < specks; index++) {
+      let x = (rng() - 0.5) * (width - 0.55), z = (rng() - 0.5) * (depth - 0.62), palette = rng() > 0.5 ? 0.91 : 1.075;
+      diamondPaving(mesh, x, z, 0.045 + 0.22 * rng(), tint(theme.grass, palette));
+    }
+    for (let row = -1; row <= 1; row++) {
+      let z = row * 1;
+      diamondPaving(mesh, 0, z, 0.22, mix(theme.grass, theme.trim, 0.4));
+    }
+    for (let end of [-1, 1])
+      for (let column = -2; column <= 2; column++) {
+        let x = column * 0.54, z = (depth / 2 - 0.38) * end;
+        mesh.box(x, 0.016, z, 0.23, 0.026, 0.09, tint(theme.trim, 1.07));
+      }
+  }
+  function tree(mesh, x, z, size, theme, rng) {
+    let angle = rng() * TAU, sign = Math.cos(angle), height = 1.84 * size;
+    mesh.beam([x, 0, z], [x + sign * 0.12, height * 0.72, z + 0.08], 0.16 * size, 0.095 * size, tint(theme.earth, 0.83), 6), mesh.beam(
+      [x + sign * 0.12, height * 0.41, z],
+      [x + sign * 0.53 * size, height * 0.82, z - 0.12],
+      0.079 * size,
+      0.025 * size,
+      tint(theme.earth, 0.76),
+      5
+    ), mesh.ellipsoid(x, height * 0.93, z, 0.66 * size, 0.82 * size, 0.58 * size, theme.leaves, 7, 4), mesh.ellipsoid(
+      x + sign * 0.49 * size,
+      height * 0.81,
+      z - 0.14 * size,
+      0.49 * size,
+      0.57 * size,
+      0.46 * size,
+      tint(theme.leaves, 0.94),
+      7,
+      4
+    ), mesh.ellipsoid(
+      x + 0.16 * size,
+      height * 1.12,
+      z + 0.1,
+      0.47 * size,
+      0.6 * size,
+      0.45 * size,
+      mix(theme.leaves, theme.leafLight, 0.45),
+      7,
+      4
+    );
+  }
+  function tuft(mesh, x, z, size, theme, rng) {
+    let blades = 4 + Math.round(rng() * 2);
+    for (let blade = 0; blade < blades; blade++) {
+      let angle = blade * 2.4 + rng() * 0.5, radius = size * (0.16 + rng() * 0.45), dx = Math.cos(angle) * radius, dz = Math.sin(angle) * radius, base = [x + dx * 0.25, 0.012, z + dz * 0.25], side = [dz * 0.16, 0, -dx * 0.16], tip = [x + dx, size * (0.21 + 0.4 * rng()), z + dz];
+      mesh.face(add(base, side), tip, add(base, side.map((value) => -value)), mix(theme.leaves, theme.leafLight, rng()));
+    }
+  }
+  function flower(mesh, x, z, size, theme) {
+    let y = size * 0.55;
+    mesh.cylinder(x, 0, z, size * 0.045, size * 0.023, y, theme.leaves, 5);
+    for (let petal = 0; petal < 5; petal++) {
+      let angle = petal * TAU / 5;
+      mesh.ellipsoid(
+        x + size * 0.14 * Math.cos(angle),
+        y,
+        z + size * 0.14 * Math.sin(angle),
+        size * 0.12,
+        size * 0.075,
+        size * 0.12,
+        theme.leafLight,
+        5,
+        3
+      );
+    }
+    mesh.ellipsoid(x, y + size * 0.05, z, size * 0.085, size * 0.073, size * 0.085, BRASS, 5, 3);
+  }
+  function lamp(mesh, x, z, height, theme) {
+    mesh.cylinder(x, 0, z, 0.14, 0.1, height * 0.15, theme.earth, 6), mesh.cylinder(x, 0.02, z, 0.064, 0.046, height, INK, 6), mesh.cylinder(x, height * 0.79, z, 0.145, 0.17, height * 0.2, BRASS, 6), mesh.diamond(x, height * 1.06, z, 0.142, 0.15, PALE_GOLD, 6), mesh.cylinder(x, height * 1.14, z, 0.17, 0.05, 0.15, INK, 6);
+  }
+  function postHouse(mesh, x, z, theme) {
+    mesh.box(x, 0.092, z, 2.22, 0.18, 1.67, theme.earth), mesh.box(x, 0.69, z, 1.83, 1.25, 1.27, CREAM), mesh.box(x, 0.7, z + 0.65, 0.48, 0.62, 0.035, INK), mesh.box(x, 0.75, z + 0.675, 0.34, 0.095, 0.035, GOLD);
+    for (let sign of [-1, 1])
+      mesh.box(x + sign * 0.56, 0.87, z + 0.645, 0.31, 0.24, 0.045, theme.water), mesh.box(x + sign * 0.56, 0.73, z + 0.68, 0.36, 0.043, 0.12, theme.earth);
+    let front = z + 0.86, back = z - 0.86, left = x - 1.06, right = x + 1.06;
+    mesh.quad([left, 1.24, front], [right, 1.24, front], [right, 1.89, z], [left, 1.89, z], tint(theme.leaves, 0.85)), mesh.quad([left, 1.89, z], [right, 1.89, z], [right, 1.24, back], [left, 1.24, back], theme.leaves), mesh.face([left, 1.24, front], [left, 1.89, z], [left, 1.24, back], CREAM), mesh.face([right, 1.24, back], [right, 1.89, z], [right, 1.24, front], CREAM), mesh.box(x + 0.72, 1.68, z - 0.4, 0.21, 0.71, 0.21, tint(theme.earth, 0.84)), mesh.cylinder(x - 0.78, 1.52, z - 0.24, 0.032, 0.032, 0.96, INK, 5), mesh.quad(
+      [x - 0.78, 2.45, z - 0.24],
+      [x - 0.25, 2.34, z - 0.17],
+      [x - 0.26, 2.08, z - 0.17],
+      [x - 0.78, 2.16, z - 0.24],
+      GOLD
+    );
+  }
+  function checkpoint(mesh, theme) {
+    mesh.cylinder(0, 8e-3, 0.35, 1.24, 1.17, 0.095, theme.earth, 10), mesh.cylinder(0, 0.104, 0.35, 0.93, 0.9, 0.029, tint(theme.rock, 0.84), 10);
+    for (let i = 0; i < 10; i++) {
+      let angle = i * TAU / 10;
+      diamondPaving(mesh, 1.035 * Math.cos(angle), 0.35 + 1.035 * Math.sin(angle), 0.12, CREAM, 0.105);
+    }
+    lamp(mesh, -1.45, 0.38, 0.74, theme), lamp(mesh, 1.45, 0.38, 0.74, theme);
+  }
+  function portalStructure(mesh, theme, final) {
+    let base = PORTAL_Z;
+    mesh.cylinder(0, 0.01, base, 1.9, 1.78, 0.12, theme.earth, 12), mesh.cylinder(0, 0.13, base, 1.62, 1.59, 0.035, tint(theme.rock, 0.79), 12), mesh.torus(0, 1.61, base - 0.6, 1.41, 0.145, INK, 24, 6), mesh.torus(0, 1.61, base - 0.51, 1.46, 0.064, BRASS, 24, 6), mesh.torus(0, 1.61, base - 0.42, 1.27, 0.052, CREAM, 24, 6);
+    for (let side of [-1, 1])
+      mesh.box(side * 1.27, 0.46, base - 0.62, 0.37, 0.92, 0.48, INK), mesh.box(side * 1.26, 0.7, base - 0.38, 0.18, 0.3, 0.09, BRASS), lamp(mesh, side * 2.03, base, 1.13, theme);
+    if (!final) {
+      mesh.diamond(0, 3.16, base - 0.52, 0.19, 0.34, BRASS, 5);
+      return;
+    }
+    let z = base - 2.28;
+    mesh.cylinder(0, 0, z, 1.45, 1.37, 0.24, theme.earth, 10), mesh.cylinder(0, 0.24, z, 1.07, 0.82, 3.56, CREAM, 8), mesh.cylinder(0, 0.94, z, 1.02, 0.96, 0.36, theme.accent, 8), mesh.cylinder(0, 2.84, z, 0.93, 0.91, 0.43, theme.accent, 8), mesh.cylinder(0, 3.73, z, 1.14, 1.11, 0.23, INK, 10), mesh.cylinder(0, 3.96, z, 0.76, 0.76, 1.01, theme.water, 8);
+    for (let i = 0; i < 8; i++) {
+      let angle = i * TAU / 8;
+      mesh.cylinder(
+        0.77 * Math.cos(angle),
+        3.95,
+        z + 0.77 * Math.sin(angle),
+        0.042,
+        0.042,
+        1.04,
+        INK,
+        5
+      );
+    }
+    mesh.cylinder(0, 4.97, z, 1.13, 0.11, 0.84, INK, 8), mesh.diamond(0, 5.87, z, 0.125, 0.22, GOLD);
+  }
+  function movingTrim(mesh, width, depth, theme) {
+    for (let side of [-1, 1]) {
+      mesh.beam(
+        [side * (width / 2 - 0.14), -0.35, -depth * 0.33],
+        [side * (width / 2 - 0.14), -0.35, depth * 0.33],
+        0.08,
+        0.08,
+        BRASS,
+        6
+      );
+      for (let front of [-1, 1])
+        lamp(mesh, side * (width / 2 - 0.6), front * (depth / 2 - 0.52), 0.48, theme), mesh.cylinder(
+          side * (width / 2 - 0.9),
+          -1.17,
+          front * (depth / 2 - 1.05),
+          0.29,
+          0.38,
+          0.95,
+          theme.water,
+          8
+        );
+    }
+  }
+  function windStand(mesh, x, z, theme) {
+    mesh.cylinder(x, 0, z, 0.46, 0.37, 0.15, theme.earth, 8), mesh.cylinder(x, 0.11, z, 0.15, 0.1, 1.84, theme.earth, 7), mesh.cylinder(x, 1.95, z, 0.26, 0.19, 0.36, CREAM, 7), mesh.beam([x, 2.05, z], [x, 2.05, z + 0.32], 0.12, 0.14, INK, 6);
+  }
+  function buildIsland(platform, theme, rng) {
+    let mesh = new Mesh(), { width, depth, site } = platform;
+    groundShape(mesh, width, depth, theme, rng, site === "carrier" ? BRASS : null), terrainDetail(mesh, platform, theme, rng);
+    for (let i = 0; i < 12; i++) {
+      let x = (i % 2 ? 1 : -1) * (width / 2 - 0.32 - rng() * 0.77), z = (rng() - 0.5) * (depth - 1.45);
+      tuft(mesh, x, z, 0.23 + rng() * 0.48, theme, rng), i % 4 === 0 && flower(mesh, x * 0.95, z + 0.13, 0.28 + 0.15 * rng(), theme);
+    }
+    if (site === "post" && (postHouse(mesh, -width / 2 + 1.55, 0.25, theme), lamp(mesh, width / 2 - 0.83, -depth / 2 + 0.98, 1.12, theme), tree(mesh, width / 2 - 0.96, -depth / 2 + 1.93, 0.78, theme, rng)), (site === "garden" || site === "tree") && (tree(mesh, -width / 2 + 0.83, -depth / 2 + 1.12, site === "tree" ? 1.09 : 0.7, theme, rng), tree(mesh, width / 2 - 0.79, depth / 2 - 0.86, 0.73, theme, rng)), site === "checkpoint" && checkpoint(mesh, theme), (site === "portal" || site === "beacon") && portalStructure(mesh, theme, site === "beacon"), site === "carrier" && movingTrim(mesh, width, depth, theme), site === "wind" && windStand(mesh, width / 2 - 1.02, -0.5, theme), site === "signal")
+      for (let side of [-1, 1]) {
+        let x = side * (width / 2 - 0.78);
+        mesh.box(x, 0.12, 0.68, 0.56, 0.23, 0.69, tint(theme.rock, 0.75)), mesh.diamond(x, 0.46, 0.68, 0.25, 0.28, CORAL);
+      }
+    return mesh;
+  }
+  function silhouetteRuin(mesh, width, z, theme) {
+    let spacing = width * 0.29, stone = mix(theme.earth, theme.background, 0.5), top = width * 0.44;
+    for (let side of [-1, 1]) {
+      let x = side * spacing;
+      mesh.box(x, top * 0.45, z, width * 0.15, top * 0.9, width * 0.14, stone), mesh.box(x, 0.24, z, width * 0.21, 0.48, width * 0.19, tint(stone, 0.86));
+    }
+    mesh.beam([-spacing, top * 0.88, z], [0, top * 1.27, z], width * 0.077, width * 0.072, stone, 6), mesh.beam([0, top * 1.27, z], [spacing, top * 0.88, z], width * 0.072, width * 0.077, stone, 6);
+  }
+  function buildScenery(theme, rng, length) {
+    let scenery = [], sides = [-1, 1];
+    for (let side of sides)
+      for (let i = 0; i < 9; i++) {
+        let width = 7 + rng() * (i < 3 ? 7 : 16), depth = width * (0.59 + rng() * 0.25), x = (11.5 + i % 3 * 5.2 + rng() * 5 + (i > 5 ? 9 : 0)) * side, z = i === 0 ? -13 + rng() * 4 : -i * 13 - rng() * 13, y = i === 0 ? -0.55 + rng() * 2 : -2 + rng() * 5.8, distant = {
+          ...theme,
+          grass: mix(theme.grass, theme.background, 0.38),
+          rock: mix(theme.rock, theme.background, 0.41)
+        }, mesh = new Mesh();
+        if (groundShape(mesh, width, depth, distant, rng), tree(mesh, 0.5 + rng() * 2, -0.2, 1.06 + rng() * 0.8, distant, rng), i % 3 === 0 && silhouetteRuin(mesh, width * 0.66, -0.3, distant), i % 3 === 1) {
+          let fallRim = depth / 2;
+          mesh.quad(
+            [-0.42, -0.09, fallRim],
+            [0.44, -0.09, fallRim],
+            [0.68, -5.1, fallRim + 0.08],
+            [-0.57, -5.1, fallRim + 0.08],
+            distant.water
+          ), mesh.quad(
+            [-0.14, -0.16, fallRim + 0.013],
+            [0.16, -0.16, fallRim + 0.013],
+            [0.26, -4.9, fallRim + 0.1],
+            [-0.26, -4.9, fallRim + 0.1],
+            mix(distant.water, WATER_BRIGHT, 0.42)
+          );
+        }
+        scenery.push({ mesh, matrix: transform(x, y, z - (i > 5 ? length * 0.2 : 0)) });
+      }
+    return scenery;
+  }
+  function courierParts() {
+    let sea = color("#378c93"), seaLight = color("#4fa9a6"), visor = color("#182b40"), leather = color("#b77e4f"), orange = color("#e99047"), linen = color("#fbebc9"), body = new Mesh();
+    body.ellipsoid(0, 0.8, 0, 0.29, 0.41, 0.22, seaLight, 9, 5), body.box(0, 0.63, 0, 0.52, 0.09, 0.43, INK), body.box(0, 0.63, -0.233, 0.115, 0.085, 0.038, BRASS), body.ellipsoid(0, 1.39, -0.015, 0.32, 0.3, 0.29, linen, 10, 6), body.ellipsoid(0, 1.39, -0.168, 0.28, 0.19, 0.168, visor, 10, 5), body.ellipsoid(0, 1.53, 0.088, 0.28, 0.164, 0.214, sea, 9, 5), body.box(0, 1.66, 0, 0.115, 0.042, 0.118, BRASS);
+    for (let side of [-1, 1])
+      body.ellipsoid(side * 0.105, 1.415, -0.316, 0.044, 0.044, 0.026, TEAL, 7, 4), body.ellipsoid(side * 0.292, 1.4, 0.013, 0.055, 0.098, 0.099, orange, 7, 4), body.box(side * 0.2, 0.94, 0.18, 0.067, 0.29, 0.072, leather);
+    body.ellipsoid(0, 1.13, 9e-3, 0.273, 0.095, 0.258, orange, 10, 4), body.ellipsoid(0, 0.875, 0.26, 0.208, 0.274, 0.148, leather, 8, 5), body.box(0, 0.837, 0.386, 0.27, 0.23, 0.047, tint(leather, 1.19)), body.box(0, 0.86, 0.416, 0.164, 0.085, 0.02, linen), body.box(0, 0.824, 0.431, 0.093, 0.032, 0.021, orange);
+    let arm = new Mesh();
+    arm.ellipsoid(0, -0.13, 0, 0.112, 0.204, 0.112, sea, 8, 4), arm.ellipsoid(0, -0.285, 5e-3, 0.099, 0.11, 0.091, orange, 7, 4), arm.ellipsoid(0, -0.36, -0.012, 0.091, 0.091, 0.083, linen, 8, 4);
+    let leg = new Mesh();
+    leg.ellipsoid(0, -0.16, 0, 0.109, 0.229, 0.12, INK, 8, 4), leg.ellipsoid(0, -0.414, -0.045, 0.121, 0.143, 0.179, leather, 8, 4), leg.box(0, -0.508, -0.049, 0.213, 0.072, 0.286, INK);
+    let ribbon = new Mesh();
+    return ribbon.quad([-0.081, 0, 0], [0.081, 0, 0], [0.021, 0.1, 0.48], [-0.106, 0.075, 0.47], orange), ribbon.quad(
+      [-0.12, 0.04, 0.02],
+      [5e-3, 0.04, 0.02],
+      [-0.045, -0.015, 0.37],
+      [-0.158, -0.025, 0.39],
+      tint(orange, 0.88)
+    ), { body, arm, leg, ribbon };
+  }
+  function robotBody() {
+    let mesh = new Mesh();
+    mesh.ellipsoid(0, 0.45, 0, 0.29, 0.27, 0.26, CREAM, 8, 5), mesh.ellipsoid(0, 0.46, -0.125, 0.228, 0.155, 0.164, INK, 8, 4);
+    for (let side of [-1, 1])
+      mesh.ellipsoid(side * 0.08, 0.49, -0.271, 0.033, 0.039, 0.026, TEAL, 6, 3), mesh.ellipsoid(side * 0.263, 0.42, 0.018, 0.11, 0.095, 0.15, BRASS, 7, 4);
+    return mesh.beam([0, 0.61, 0], [0.065, 0.83, 0], 0.02, 0.02, INK, 5), mesh.diamond(0.069, 0.847, 0, 0.065, 0.087, GOLD), mesh;
+  }
+  function bladeMesh() {
+    let mesh = new Mesh();
+    for (let i = 0; i < 4; i++) {
+      let angle = i * TAU / 4, point = (x, y) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle), 0];
+      mesh.quad(
+        point(0.04, -0.037),
+        point(0.75, -0.075),
+        point(0.71, 0.2),
+        point(0.21, 0.14),
+        i % 2 ? CREAM : BRASS
+      );
+    }
+    return mesh.ellipsoid(0, 0, 0, 0.16, 0.16, 0.1, INK, 8, 4), mesh;
+  }
+  function makePlane(vertical) {
+    let mesh = new Mesh();
+    return vertical ? mesh.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], CREAM) : mesh.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], INK), mesh;
+  }
+  var GameScene = class {
+    constructor(graphics2, journey) {
+      this.graphics = graphics2, this.run = journey, this.models = [], this.particles = [], this.gait = 0, this.yaw = 0, this.pitch = 0, this.facing = 0, this.follow = [journey.player.x, journey.player.y, journey.player.z], this.theme = Object.fromEntries(Object.entries(journey.level.theme).map(([name, value]) => [
+        name,
+        typeof value == "string" ? color(value) : value
+      ]));
+      let rng = random(journey.level.seed);
+      this.islands = journey.islands.map((platform) => this.load(buildIsland(platform, this.theme, rng))), this.scenery = buildScenery(this.theme, rng, Math.abs(journey.gate.z)).map(({ mesh, matrix }) => ({
+        model: this.load(mesh),
+        matrix
+      })), this.clouds = Array.from({ length: 38 }, (_, i) => ({
+        x: (i % 2 ? 1 : -1) * (2.5 + rng() * 52),
+        y: -5.6 - rng() * 4 + (i < 9 ? 4.8 : 0),
+        z: 6 - rng() * 124,
+        size: 4.8 + rng() * 12.8,
+        opacity: 0.39 + 0.41 * rng(),
+        phase: rng() * TAU
+      })).sort((a, b) => a.z - b.z);
+      let crystal2 = new Mesh();
+      crystal2.diamond(0, 0, 0, 0.31, 0.56, GOLD, 5), this.crystal = this.load(crystal2);
+      let mote = new Mesh();
+      mote.diamond(0, 0, 0, 1, 1, PALE_GOLD, 4), this.mote = this.load(mote);
+      let reactor = new Mesh();
+      reactor.ellipsoid(0, 0, 0, 0.42, 0.37, 0.42, CORAL, 8, 5), reactor.diamond(0, 0, 0, 0.22, 0.53, CREAM, 5), this.reactor = this.load(reactor);
+      let ring = new Mesh();
+      ring.torus(0, 0, 0, 0.51, 0.045, BRASS, 18, 5), this.ring = this.load(ring);
+      let trim = new Mesh();
+      trim.torus(0, 0, 0, 1.3, 0.061, TEAL, 28, 5), this.portalTrim = this.load(trim);
+      let lampGlass = new Mesh();
+      lampGlass.cylinder(0, 3.995, PORTAL_Z - 2.28, 0.768, 0.768, 0.94, PALE_GOLD, 8), this.lampGlass = this.load(lampGlass);
+      let checkpointRune = new Mesh();
+      checkpointRune.diamond(0, 0, 0, 0.17, 0.27, TEAL), this.rune = this.load(checkpointRune);
+      for (let [name, mesh] of Object.entries(courierParts())) this[name] = this.load(mesh);
+      this.robot = this.load(robotBody()), this.blades = this.load(bladeMesh()), this.plane = this.load(makePlane(!0)), this.flat = this.load(makePlane(!1)), this.resetCamera();
+    }
+    load(mesh) {
+      let model = this.graphics.model(mesh);
+      return this.models.push(model), model;
+    }
+    dispose() {
+      for (let model of this.models) this.graphics.release(model);
+    }
+    resetCamera() {
+      let player = this.run.player;
+      this.follow = [player.x, Math.max(player.y, -1.2), player.z];
+    }
+    recenter() {
+      this.yaw = 0, this.pitch = 0;
+    }
+    look(dx, dy) {
+      this.yaw = (this.yaw - dx * 48e-4) % TAU, this.pitch = clamp(this.pitch + dy * 0.012, -1.9, 3.1);
+    }
+    camera(mode2, dt, ambient2) {
+      if (mode2 !== "play") {
+        let mobile = innerWidth / innerHeight < 0.82, pan = Math.sin(ambient2 * 0.22) * 0.72;
+        return mobile ? { eye: [5.2 + pan, 5.1, 11.5], target: [0.55, 0.25, -4.5] } : { eye: [6.05 + pan, 4.42, 10.9], target: [-6.45, 0.55, -4] };
+      }
+      let p = this.run.player, blend = 1 - Math.exp(-dt * 10.5);
+      this.follow[0] = lerp(this.follow[0], p.x, blend), this.follow[1] = lerp(this.follow[1], Math.max(p.y, -1.2), blend), this.follow[2] = lerp(this.follow[2], p.z, blend);
+      let [x, y, z] = this.follow, distance = innerWidth / innerHeight < 0.82 ? 10.4 : 8.8, sine = Math.sin(this.yaw), cosine = Math.cos(this.yaw);
+      return {
+        eye: [x + sine * distance, y + 5.6 + this.pitch, z + cosine * distance],
+        target: [x - sine * 2.7, y + 0.78, z - cosine * 2.7]
+      };
+    }
+    burst(x, y, z, type) {
+      let count = type === "land" ? 5 : 15, duration = type === "land" ? 0.35 : 0.74;
+      for (let i = 0; i < count; i++) {
+        let angle = TAU * i / count + this.run.time, rate = 0.8 + i % 4 * 0.31;
+        this.particles.push({
+          x,
+          y,
+          z,
+          dx: Math.cos(angle) * rate,
+          dz: Math.sin(angle) * rate,
+          size: type === "land" ? 0.038 : 0.052 + i % 3 * 0.012,
+          time: this.run.time,
+          duration
+        });
+      }
+    }
+    drawCourier(p, time, dt, menu) {
+      let graphics2 = this.graphics, delta = Math.atan2(Math.sin(p.direction - this.facing), Math.cos(p.direction - this.facing));
+      this.facing += delta * (1 - Math.exp(-dt * 16));
+      let pace = menu ? 0 : Math.min(Math.hypot(p.vx, p.vz) / 7, 1);
+      this.gait += pace * dt * 15;
+      let wing = p.ground ? Math.sin(this.gait) * 0.58 * pace : 0.42, scale2 = menu ? 1.26 : 1, torso = transform(
+        p.x,
+        p.y + (p.ground ? Math.abs(Math.sin(this.gait)) * 0.046 * pace : 0),
+        p.z,
+        menu ? 2.28 : this.facing,
+        scale2
+      ), options = { glow: p.protection > 0.75 && Math.floor(time * 20) % 2 === 0 ? 0.45 : 0 };
+      graphics2.draw(this.body, torso, options);
+      for (let side of [-1, 1])
+        graphics2.draw(this.arm, rotatePart(torso, side * 0.309, 1.04, 0, side * wing * 0.85, side * 0.125), options), graphics2.draw(this.leg, rotatePart(
+          torso,
+          side * 0.139,
+          0.543,
+          0,
+          -side * wing * (p.ground ? 1 : 0.67)
+        ), options);
+      graphics2.draw(this.ribbon, rotatePart(torso, 0.065, 1.13, 0.2, Math.sin(time * 7) * 0.14 - pace * 0.29, 0.085), options);
+    }
+    endingCamera() {
+      let gate = this.run.gate;
+      return innerWidth / innerHeight < 0.82 ? { eye: [gate.x + 6.7, gate.y + 4.1, gate.z + 11.1], target: [gate.x, gate.y + 2.7, gate.z - 1.4] } : { eye: [gate.x + 6, gate.y + 3.9, gate.z + 10.7], target: [gate.x - 3.7, gate.y + 2.3, gate.z - 2.4] };
+    }
+    render(mode2, dt, ambient2) {
+      let graphics2 = this.graphics, run2 = this.run, menu = mode2 === "menu", time = menu || mode2 === "ending" ? ambient2 : run2.time, camera = mode2 === "ending" ? this.endingCamera() : this.camera(menu ? "menu" : "play", dt, ambient2);
+      graphics2.begin(camera.eye, camera.target, this.theme, time), graphics2.translucent(!0);
+      for (let cloud of this.clouds) {
+        let p = [cloud.x + Math.sin(time * 0.075 + cloud.phase) * 2.4, cloud.y, cloud.z];
+        graphics2.draw(
+          this.plane,
+          graphics2.billboard(p, cloud.size, cloud.size * 0.32),
+          { effect: 4, opacity: cloud.opacity, tint: this.theme.cloud }
+        );
+      }
+      graphics2.translucent(!1);
+      for (let { model, matrix } of this.scenery) graphics2.draw(model, matrix);
+      let isOpen = run2.count === run2.crystals.length;
+      run2.islands.forEach((platform, i) => {
+        let matrix = transform(platform.x, platform.y, platform.z);
+        if (graphics2.draw(this.islands[i], matrix), platform.site === "wind" && graphics2.draw(this.blades, rotatePart(matrix, platform.width / 2 - 1.02, 2.05, -0.16, 0, time * 1.75)), platform.site === "checkpoint") {
+          let active = run2.checkpoint === platform;
+          graphics2.draw(this.rune, transform(
+            platform.x - 1.18,
+            platform.y + 0.78 + Math.sin(time * 2.2) * 0.11,
+            platform.z + 0.37,
+            time
+          ), { glow: active ? 0.8 : 0.21 });
+        }
+      });
+      let hero = menu ? { x: 3.28, y: 0, z: 3.45, direction: 2.28, vx: 0, vz: 0, ground: run2.islands[0] } : run2.player, robotX = -2.43, robotY = 0.13 + Math.sin(time * 2.2) * 0.1, robotZ = 0.45;
+      graphics2.draw(this.robot, transform(robotX, robotY, robotZ, 2.52 + Math.sin(time * 0.95) * 0.21));
+      let visibleCrystals = [];
+      for (let crystal2 of run2.crystals) {
+        if (crystal2.taken) continue;
+        let { platform, x, z } = crystal2, point = [platform.x + x, platform.y + 1.1 + 0.15 * Math.sin(time * 3 + z), platform.z + z];
+        visibleCrystals.push(point), graphics2.draw(this.crystal, transform(...point, time * 1.62), { glow: 0.55 }), graphics2.draw(this.ring, rotatePart(
+          transform(...point, time * 0.88, 0.87),
+          0,
+          -0.07,
+          0,
+          1.23,
+          0.31
+        ), { glow: 0.66 });
+      }
+      for (let hazard of run2.hazards) {
+        let p = transform(hazard.x, hazard.y, hazard.worldZ, time * 2.25);
+        graphics2.draw(this.reactor, p, { glow: 0.65 }), graphics2.draw(this.ring, rotatePart(p, 0, 0, 0, 0.58, -time * 1.9), { glow: 0.7 });
+      }
+      let gate = run2.gate, portal = [gate.x, gate.y + 1.61, gate.z + PORTAL_Z - 0.39];
+      isOpen && graphics2.draw(this.portalTrim, transform(...portal), { glow: 0.87 }), run2.index === 2 && run2.finished && graphics2.draw(this.lampGlass, transform(gate.x, gate.y, gate.z), { glow: 0.95 }), graphics2.translucent(!0);
+      let lower = hero.ground || run2.islands.find((platform) => hero.y >= platform.y && hero.y - platform.y < 2.7 && Math.abs(hero.x - platform.x) < platform.width / 2 - 0.18 && Math.abs(hero.z - platform.z) < platform.depth / 2 - 0.18);
+      lower && graphics2.draw(
+        this.flat,
+        transform(hero.x, lower.y + 0.024, hero.z, 0, 0.62 + (hero.y - lower.y) * 0.15, 1, 0.58),
+        { effect: 1, opacity: 0.54, tint: INK }
+      ), graphics2.draw(
+        this.flat,
+        transform(robotX, 0.025, robotZ, 0, 0.45, 1, 0.42),
+        { effect: 1, opacity: 0.38, tint: INK }
+      ), graphics2.translucent(!1), this.drawCourier(hero, time, dt, menu), this.particles = this.particles.filter((p) => time - p.time <= p.duration);
+      for (let p of this.particles) {
+        let age = Math.max(0, time - p.time), size = p.size * (1 - age / p.duration * 0.77);
+        graphics2.draw(this.mote, transform(
+          p.x + p.dx * age,
+          p.y + 1.38 * age - 0.8 * age * age,
+          p.z + p.dz * age,
+          age * 2,
+          size
+        ), { glow: 0.82 });
+      }
+      graphics2.translucent(!0);
+      for (let point of visibleCrystals)
+        graphics2.draw(this.plane, graphics2.billboard(point, 1.31, 1.28), { effect: 2, opacity: 0.39, tint: GOLD });
+      if (isOpen && (graphics2.draw(this.plane, transform(...portal, 0, 1.27, 1.27, 1), { effect: 3, opacity: 0.77, tint: TEAL }), run2.index === 2 && run2.finished)) {
+        let center = [gate.x, gate.y + 4.49, gate.z + PORTAL_Z - 2.28], light = add(center, graphics2.forward.map((component) => -component * 0.94)), pulse = 1 + Math.sin(time * 1.65) * 0.08;
+        graphics2.draw(
+          this.plane,
+          graphics2.billboard(light, 2.85 * pulse, 2.85 * pulse),
+          { effect: 2, opacity: 0.86, tint: PALE_GOLD }
+        ), graphics2.draw(
+          this.plane,
+          graphics2.billboard(light, 0.72, 0.72),
+          { effect: 2, opacity: 0.96, tint: CREAM }
+        );
+      }
+      for (let hazard of run2.hazards)
+        graphics2.draw(
+          this.plane,
+          graphics2.billboard([hazard.x, hazard.y, hazard.worldZ], 0.94, 0.94),
+          { effect: 2, opacity: 0.39, tint: CORAL }
+        );
+      graphics2.translucent(!1);
+    }
+  };
+
+  // simulation.mjs
+  var TWO_PI = Math.PI * 2, EMPTY_INPUT = Object.freeze({ x: 0, z: 0, pressed: !1, held: !1 }), coordinate = (base, t, motion) => base + motion.amount * Math.sin(TWO_PI * t / motion.period + motion.phase);
+  function inside(platform, x, z, radius = PLAYER_RADIUS) {
+    let dx = Math.abs(x - platform.x), dz = Math.abs(z - platform.z), halfWidth = platform.width / 2, halfDepth = platform.depth / 2, bevel = Math.min(0.53, halfWidth * 0.16, halfDepth * 0.16);
+    return dx < halfWidth + radius && dz < halfDepth + radius && dx + dz < halfWidth + halfDepth - bevel + radius * 1.35;
+  }
+  function moveVelocity(player, x, z, amount) {
+    let differenceX = x - player.vx, differenceZ = z - player.vz, length = Math.hypot(differenceX, differenceZ), fraction = length > amount ? amount / length : 1;
+    player.vx += differenceX * fraction, player.vz += differenceZ * fraction;
+  }
+  var Journey = class {
+    constructor(index, infinite) {
+      this.index = index, this.level = levels[index], this.infinite = infinite, this.time = 0, this.health = MAX_HEALTH, this.falls = 0, this.hits = 0, this.finished = !1, this.islands = this.level.islands.map((data) => ({ ...data, base: data, dx: 0, dy: 0, dz: 0 })), this.islandById = new Map(this.islands.map((platform) => [platform.id, platform])), this.crystals = this.level.crystals.map((data) => ({ ...data, taken: !1, platform: this.islandById.get(data.island) })), this.hazards = this.level.hazards.map((data) => ({ ...data, platform: this.islandById.get(data.island), x: 0, y: 0, worldZ: 0 })), this.gate = this.islandById.get("gate"), this.checkpoint = this.islandById.get("start"), this.count = 0, this.gatePrompt = !1, this.updateWorld(), this.teleportHome(0);
+    }
+    updateWorld() {
+      for (let platform of this.islands) {
+        if (!platform.motion) continue;
+        let { base, motion } = platform, axis = motion.axis, before = platform[axis];
+        platform[axis] = coordinate(base[axis], this.time, motion), platform["d" + axis] = platform[axis] - before;
+      }
+      for (let hazard of this.hazards)
+        hazard.x = hazard.platform.x + coordinate(hazard.centerX, this.time, hazard), hazard.y = hazard.platform.y + 0.58, hazard.worldZ = hazard.platform.z + hazard.z;
+    }
+    teleportHome(protection = 0.7) {
+      let platform = this.checkpoint;
+      this.player = {
+        x: platform.x,
+        y: platform.y,
+        z: platform.z + (platform.id === "start" ? 1.45 : 0.35),
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        direction: 0,
+        ground: platform,
+        coyote: 0.1,
+        buffer: 0,
+        protection
+      };
+    }
+    loseHealth() {
+      return this.infinite || (this.health = Math.max(0, this.health - 1)), this.health === 0;
+    }
+    respawn() {
+      return this.teleportHome(), [{ type: "respawn", reason: "manual" }];
+    }
+    step(input2 = EMPTY_INPUT, dt = FIXED_STEP) {
+      if (this.finished || this.health === 0) return [];
+      this.time += dt, this.updateWorld();
+      let player = this.player, events = [], ground = player.ground;
+      ground && (player.x += ground.dx, player.y = ground.y, player.z += ground.dz);
+      let oldY = player.y;
+      player.buffer = input2.pressed ? 0.145 : Math.max(0, player.buffer - dt), player.coyote = ground ? 0.105 : Math.max(0, player.coyote - dt), player.protection = Math.max(0, player.protection - dt), player.buffer && player.coyote && (player.buffer = 0, player.coyote = 0, player.ground = null, player.vy = JUMP_SPEED, events.push({ type: "jump" }));
+      let axisLength = Math.max(1, Math.hypot(input2.x, input2.z)), speed = MOVE_SPEED;
+      if (moveVelocity(player, speed * input2.x / axisLength, speed * input2.z / axisLength, dt * (player.ground ? 52 : 34)), Math.hypot(input2.x, input2.z) > 0.15 && (player.direction = Math.atan2(-input2.x, -input2.z)), player.x += player.vx * dt, player.z += player.vz * dt, player.ground && !inside(player.ground, player.x, player.z) && (player.ground = null), !player.ground && (!input2.held && player.vy > 3.6 && (player.vy = 3.6), player.vy -= GRAVITY * dt, player.y += player.vy * dt, player.vy <= 0)) {
+        let landing = null;
+        for (let platform of this.islands)
+          oldY >= platform.y - platform.dy - 0.02 && player.y <= platform.y && inside(platform, player.x, player.z) && (!landing || landing.y < platform.y) && (landing = platform);
+        landing && (player.vy < -3 && events.push({ type: "land", x: player.x, y: landing.y, z: player.z }), player.ground = landing, player.y = landing.y, player.vy = 0);
+      }
+      if (player.y < -7.3)
+        return this.falls += 1, this.loseHealth() ? [{ type: "defeat" }] : (this.teleportHome(), [{ type: "respawn", reason: "fall" }]);
+      player.ground?.site === "checkpoint" && this.checkpoint !== player.ground && (this.checkpoint = player.ground, events.push({ type: "checkpoint" }));
+      for (let crystal2 of this.crystals) {
+        if (crystal2.taken) continue;
+        let x = crystal2.platform.x + crystal2.x, z = crystal2.platform.z + crystal2.z;
+        Math.hypot(player.x - x, player.z - z) < 0.94 && Math.abs(player.y + 0.55 - (crystal2.platform.y + 1)) < 0.87 && (crystal2.taken = !0, this.count += 1, events.push({ type: "crystal", count: this.count, x, y: crystal2.platform.y + 0.95, z }), this.count === this.crystals.length && events.push({ type: "unlock" }));
+      }
+      for (let hazard of this.hazards)
+        if (!(player.protection > 0 || Math.hypot(player.x - hazard.x, player.z - hazard.worldZ) >= 0.87 || Math.abs(player.y + 0.48 - hazard.y) >= 0.82)) {
+          if (this.hits += 1, this.loseHealth()) return [{ type: "defeat" }];
+          player.protection = 1.35, player.vx = (player.x < hazard.x ? -1 : 1) * 4.2, player.vz = (player.z < hazard.worldZ ? -1 : 1) * 3.8, player.vy = 3.5, player.ground = null, events.push({ type: "hit" });
+        }
+      let nearGate = player.ground === this.gate && Math.hypot(player.x - this.gate.x, player.z - (this.gate.z + PORTAL_Z)) < 1.24;
+      return nearGate && this.count === this.crystals.length ? (this.finished = !0, events.push({ type: "finish" })) : nearGate && !this.gatePrompt && events.push({ type: "locked", missing: this.crystals.length - this.count }), this.gatePrompt = nearGate, events;
+    }
+  };
+
+  // app.mjs
+  var element = (id) => document.getElementById(id), view = {
+    canvas: element("world"),
+    menu: element("menu"),
+    start: element("start"),
+    continue: element("continue"),
+    assist: element("assist"),
+    sound: element("sound"),
+    soundLabel: element("sound-label"),
+    pause: element("pause"),
+    hud: element("hud"),
+    level: element("level-name"),
+    number: element("level-number"),
+    health: element("health"),
+    energy: element("energy-status"),
+    shards: [...element("shards").children],
+    hints: element("hints"),
+    toast: element("toast"),
+    impact: element("impact"),
+    touch: element("touch-controls"),
+    scrim: element("scrim"),
+    dialog: element("dialog"),
+    dialogTitle: element("dialog-title"),
+    dialogMeta: element("dialog-meta"),
+    dialogText: element("dialog-text"),
+    dialogExtra: element("dialog-extra"),
+    actions: element("dialog-actions"),
+    stick: element("stick"),
+    knob: element("knob"),
+    jump: element("jump")
+  }, saveKey = "floating-island-courier-v1", touchMedia = matchMedia("(pointer: coarse)"), controls = /* @__PURE__ */ new Set([
+    "KeyW",
+    "KeyA",
+    "KeyS",
+    "KeyD",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Space",
+    "KeyC",
+    "KeyR",
+    "KeyM"
+  ]);
+  function readSettings() {
+    let data = {};
+    try {
+      data = JSON.parse(localStorage.getItem(saveKey) || "{}") || {};
+    } catch {
+    }
+    return {
+      infinite: data.infinite !== !1,
+      muted: data.muted === !0,
+      saved: data.saved === !0,
+      stage: Number.isInteger(data.stage) && data.stage >= 0 && data.stage < levels.length ? data.stage : 0,
+      completed: data.completed === !0
+    };
+  }
+  var settings = readSettings(), audio = new GameAudio(settings.muted), keys = /* @__PURE__ */ new Set(), run = new Journey(0, settings.infinite), graphics, scene, mode = "menu", jumpQueued = !1, drag = null, joystick = null, joystickX = 0, joystickZ = 0, touchJump = null, toastUntil = 0, hintsUntil = 0, lastTimestamp = performance.now(), accumulator = 0, ambient = 0, contextLost = !1, manualClock = !1;
+  function persist() {
+    try {
+      localStorage.setItem(saveKey, JSON.stringify(settings));
+    } catch {
+    }
+  }
+  function updateMenu() {
+    view.assist.checked = settings.infinite, view.continue.hidden = !settings.saved, element("start-label").textContent = settings.saved ? "\u91CD\u65B0\u5192\u96AA" : "\u958B\u59CB\u5192\u96AA", view.start.classList.toggle("primary", !settings.saved), view.start.classList.toggle("secondary", settings.saved), view.continue.firstChild.nodeValue = settings.completed && settings.stage === levels.length - 1 ? "\u91CD\u73A9\u672B\u95DC " : "\u7E7C\u7E8C\u822A\u884C ";
+  }
+  function updateSound() {
+    view.sound.setAttribute("aria-pressed", String(settings.muted)), view.sound.setAttribute("aria-label", settings.muted ? "\u6062\u5FA9\u8072\u97F3" : "\u5C07\u8072\u97F3\u975C\u97F3"), view.soundLabel.textContent = settings.muted ? "\u975C\u97F3" : "\u8072\u97F3";
+  }
+  function toggleSound() {
+    settings.muted = !settings.muted, audio.setMuted(settings.muted), audio.unlock(), audio.effect("click"), updateSound(), persist(), mode === "play" && view.canvas.focus({ preventScroll: !0 });
+  }
+  function updateHUD() {
+    view.number.textContent = "\u7B2C " + (run.index + 1) + "\uFF0F" + levels.length + " \u95DC", view.level.textContent = run.level.name, view.health.classList.toggle("finite", !run.infinite), view.health.textContent = run.infinite ? "\u221E \u8840\u91CF" : "\u2665".repeat(run.health) + "\u2661".repeat(MAX_HEALTH - run.health), view.health.setAttribute("aria-label", run.infinite ? "\u7121\u9650\u8840\u91CF" : "\u8840\u91CF " + run.health + "\uFF0F" + MAX_HEALTH), view.energy.textContent = "\u80FD\u6E90 " + run.count + "\uFF0F" + run.crystals.length, view.shards.forEach((mark, index) => mark.classList.toggle("active", index < run.count));
+  }
+  function setMode(next) {
+    mode = next, document.body.dataset.mode = next, view.menu.hidden = next !== "menu", view.hud.hidden = next === "menu" || next === "error", view.sound.hidden = next !== "menu" && next !== "play", view.pause.hidden = next !== "play", view.touch.hidden = next !== "play" || !touchMedia.matches, view.scrim.hidden = next === "menu" || next === "play", view.hints.hidden = !0, view.toast.classList.remove("visible"), resetInputs(), accumulator = 0, audio.setPlaying(next === "play"), next === "menu" && updateMenu(), next === "play" && view.canvas.focus({ preventScroll: !0 });
+  }
+  function notice(message, duration = 2700) {
+    view.toast.textContent = message, view.toast.classList.add("visible"), toastUntil = performance.now() + duration;
+  }
+  function flash(hurt = !1) {
+    view.impact.classList.toggle("hurt", hurt), view.impact.classList.remove("flash"), view.impact.offsetWidth, view.impact.classList.add("flash");
+  }
+  function showDialog(next, title, description, actions, options = {}) {
+    setMode(next), view.dialogTitle.textContent = title, view.dialogText.textContent = description, view.dialogMeta.hidden = !options.meta, view.dialogMeta.textContent = options.meta || "", view.dialogExtra.replaceChildren();
+    for (let line of options.details || []) {
+      let text = document.createElement("p");
+      text.textContent = line, view.dialogExtra.append(text);
+    }
+    view.actions.replaceChildren(...actions.map(([label, action], index) => {
+      let button = document.createElement("button");
+      return button.type = "button", button.className = "action " + (index === 0 ? "primary" : "secondary"), button.textContent = label, button.addEventListener("click", action), button;
+    })), view.dialog.focus({ preventScroll: !0 });
+  }
+  function beginLevel(index) {
+    scene?.dispose(), run = new Journey(index, settings.infinite), scene = new GameScene(graphics, run), settings.saved = !0, settings.stage = index, persist(), updateHUD(), audio.setTrack(index), audio.unlock(), setMode("play"), hintsUntil = performance.now() + 9700, notice(run.level.introduction, 4200);
+  }
+  function pauseGame() {
+    if (mode !== "play") return;
+    let details = touchMedia.matches ? ["\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u8DF3\u8E8D\u3002\u62D6\u66F3\u5834\u666F\u53EF\u8ABF\u6574\u8996\u89D2\u3002"] : ["WASD \u6216\u65B9\u5411\u9375\u79FB\u52D5\uFF0C\u7A7A\u767D\u9375\u8DF3\u8E8D\u3002", "\u62D6\u66F3\u5834\u666F\u8ABF\u6574\u8996\u89D2\uFF0CC \u56DE\u6B63\uFF0CR \u8FD4\u56DE\u6AA2\u67E5\u9EDE\u3002"];
+    showDialog("pause", "\u5192\u96AA\u66AB\u505C", run.level.name, [
+      ["\u7E7C\u7E8C\u904A\u6232", resumeGame],
+      ["\u8FD4\u56DE\u6AA2\u67E5\u9EDE", () => {
+        resumeGame(), handleEvents(run.respawn());
+      }],
+      ["\u8FD4\u56DE\u6A19\u984C", returnToTitle]
+    ], { meta: "\u7B2C " + (run.index + 1) + " \u95DC", details });
+  }
+  function resumeGame() {
+    audio.unlock(), setMode("play");
+  }
+  function returnToTitle() {
+    setMode("menu");
+  }
+  function finishLevel() {
+    if (run.index === levels.length - 1) {
+      settings.completed = !0, persist(), flash(), showDialog("ending", "\u71C8\u5854\u5DF2\u9EDE\u4EAE", "\u4F60\u627E\u56DE\u4E86\u5931\u6563\u7684\u80FD\u6E90\u3002\u4E09\u5EA7\u5CF6\u7FA4\u7684\u822A\u7DDA\u91CD\u65B0\u958B\u901A\uFF0C\u96F2\u7AEF\u90F5\u5C40\u53C8\u80FD\u9001\u4FE1\u4E86\u3002", [
+        ["\u518D\u73A9\u4E00\u6B21", () => beginLevel(0)],
+        ["\u8FD4\u56DE\u6A19\u984C", returnToTitle]
+      ], { meta: "\u4E09\u95DC\u5168\u6578\u5B8C\u6210" }), audio.effect("victory");
+      return;
+    }
+    let next = run.index + 1;
+    settings.stage = next, persist(), showDialog("between", "\u822A\u7DDA\u5DF2\u958B\u901A", "\u6536\u9F4A\u672C\u95DC\u7684\u4E09\u9846\u80FD\u6E90\u3002\u4E0B\u4E00\u7AD9\u662F\u300C" + levels[next].name + "\u300D\u3002", [
+      ["\u524D\u5F80\u4E0B\u4E00\u95DC", () => beginLevel(next)],
+      ["\u8FD4\u56DE\u6A19\u984C", returnToTitle]
+    ], { meta: run.level.name + " \xB7 \u5DF2\u5B8C\u6210" }), audio.effect("finish");
+  }
+  function handleEvents(events) {
+    for (let event of events)
+      switch (event.type) {
+        case "land":
+          scene.burst(event.x, event.y + 0.03, event.z, "land"), audio.effect("land");
+          break;
+        case "jump":
+          audio.effect("jump");
+          break;
+        case "crystal":
+          scene.burst(event.x, event.y, event.z, "crystal"), audio.effect("crystal"), updateHUD(), notice("\u53D6\u5F97\u80FD\u6E90 " + run.count + "\uFF0F" + run.crystals.length, 1500);
+          break;
+        case "unlock":
+          audio.effect("unlock"), notice(run.index === levels.length - 1 ? "\u80FD\u6E90\u5DF2\u96C6\u9F4A\uFF0C\u524D\u5F80\u71C8\u5854\u9EDE\u71C8\uFF01" : "\u80FD\u6E90\u5DF2\u96C6\u9F4A\uFF0C\u50B3\u9001\u9580\u5DF2\u958B\u555F\uFF01", 3500);
+          break;
+        case "checkpoint":
+          audio.effect("checkpoint"), notice("\u6AA2\u67E5\u9EDE\u5DF2\u555F\u7528");
+          break;
+        case "locked":
+          notice("\u9084\u5DEE " + event.missing + " \u9846\u80FD\u6E90\u624D\u80FD\u555F\u52D5" + (run.index === levels.length - 1 ? "\u71C8\u5854\u3002" : "\u50B3\u9001\u9580\u3002"));
+          break;
+        case "respawn":
+          audio.effect("respawn"), scene.resetCamera(), updateHUD(), event.reason === "fall" && flash(!run.infinite), notice(run.checkpoint.id === "start" ? "\u5DF2\u8FD4\u56DE\u95DC\u5361\u8D77\u9EDE" : "\u5DF2\u8FD4\u56DE\u6AA2\u67E5\u9EDE", 2e3);
+          break;
+        case "hit":
+          updateHUD(), audio.effect("hit"), flash(!run.infinite), run.infinite || notice("\u78B0\u4E0A\u96FB\u5F27\uFF0C\u8840\u91CF\u6E1B\u5C11");
+          break;
+        case "defeat":
+          updateHUD(), showDialog("over", "\u518D\u8A66\u4E00\u6B21", "\u9019\u8D9F\u822A\u884C\u5728\u9019\u88E1\u505C\u4E0B\u4E86\u3002\u518D\u51FA\u767C\u4E00\u6B21\uFF0C\u627E\u9F4A\u80FD\u6E90\u4E26\u958B\u555F\u51FA\u53E3\u3002", [
+            ["\u91CD\u73A9\u672C\u95DC", () => beginLevel(run.index)],
+            ["\u8FD4\u56DE\u6A19\u984C", returnToTitle]
+          ], { meta: run.level.name }), audio.effect("defeat");
+          break;
+        case "finish":
+          finishLevel();
+          break;
+      }
+  }
+  function resetInputs() {
+    keys.clear(), jumpQueued = !1, drag = null, joystick = null, joystickX = 0, joystickZ = 0, touchJump = null, view.knob.style.transform = "", view.jump.classList.remove("active");
+  }
+  function input() {
+    let left = keys.has("KeyA") || keys.has("ArrowLeft"), right = keys.has("KeyD") || keys.has("ArrowRight"), forward = keys.has("KeyW") || keys.has("ArrowUp"), back = keys.has("KeyS") || keys.has("ArrowDown"), x = Number(right) - Number(left) + joystickX, z = Number(back) - Number(forward) + joystickZ, sin = Math.sin(scene.yaw), cos = Math.cos(scene.yaw), pressed = jumpQueued;
+    return jumpQueued = !1, { x: x * cos + z * sin, z: z * cos - x * sin, pressed, held: keys.has("Space") || touchJump !== null };
+  }
+  function advance(dt) {
+    for (accumulator += dt; mode === "play" && accumulator + 1e-8 >= FIXED_STEP; )
+      accumulator -= FIXED_STEP, handleEvents(run.step(input()));
+  }
+  function animate(timestamp) {
+    if (contextLost) return;
+    let dt = Math.min(0.075, Math.max(0, (timestamp - lastTimestamp) / 1e3));
+    lastTimestamp = timestamp, ambient += dt, mode === "play" && (manualClock || advance(dt), timestamp >= toastUntil && view.toast.classList.remove("visible"), view.hints.hidden = touchMedia.matches || timestamp >= hintsUntil), audio.tick(), scene.render(mode, dt, ambient), requestAnimationFrame(animate);
+  }
+  view.start.addEventListener("click", () => beginLevel(0));
+  view.continue.addEventListener("click", () => beginLevel(settings.stage));
+  view.pause.addEventListener("click", pauseGame);
+  view.sound.addEventListener("click", toggleSound);
+  view.assist.addEventListener("change", () => {
+    settings.infinite = view.assist.checked, persist(), audio.effect("click");
+  });
+  touchMedia.addEventListener("change", () => {
+    view.touch.hidden = mode !== "play" || !touchMedia.matches;
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "Tab" && !view.scrim.hidden) {
+      let buttons = [...view.actions.children];
+      if (!buttons.length) return;
+      event.shiftKey && (document.activeElement === buttons[0] || document.activeElement === view.dialog) ? (event.preventDefault(), buttons.at(-1).focus()) : !event.shiftKey && document.activeElement === buttons.at(-1) && (event.preventDefault(), buttons[0].focus());
+      return;
+    }
+    if (event.code === "Escape") {
+      if (event.repeat) return;
+      mode === "play" ? pauseGame() : mode === "pause" && resumeGame();
+      return;
+    }
+    mode !== "play" || !controls.has(event.code) || event.altKey || event.metaKey || event.ctrlKey || (event.preventDefault(), !event.repeat && !keys.has(event.code) && (event.code === "Space" && (jumpQueued = !0), event.code === "KeyC" && scene.recenter(), event.code === "KeyR" && handleEvents(run.respawn()), event.code === "KeyM" && toggleSound()), keys.add(event.code));
+  });
+  window.addEventListener("keyup", (event) => {
+    keys.delete(event.code);
+  });
+  window.addEventListener("blur", resetInputs);
+  document.addEventListener("visibilitychange", () => {
+    document.hidden && pauseGame();
+  });
+  view.canvas.addEventListener("pointerdown", (event) => {
+    mode !== "play" || event.pointerType === "mouse" && event.button !== 0 || (view.canvas.setPointerCapture(event.pointerId), drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY });
+  });
+  view.canvas.addEventListener("pointermove", (event) => {
+    mode !== "play" || drag?.pointer !== event.pointerId || (scene.look(event.clientX - drag.x, event.clientY - drag.y), drag.x = event.clientX, drag.y = event.clientY);
+  });
+  for (let name of ["pointerup", "pointercancel", "lostpointercapture"])
+    view.canvas.addEventListener(name, (event) => {
+      drag?.pointer === event.pointerId && (drag = null);
+    });
+  function moveStick(event) {
+    let rect = view.stick.getBoundingClientRect(), x = event.clientX - rect.left - rect.width / 2, y = event.clientY - rect.top - rect.height / 2, scale2 = Math.max(rect.width * 0.34, Math.hypot(x, y));
+    joystickX = x / scale2, joystickZ = y / scale2, view.knob.style.transform = "translate(" + joystickX * 25 + "px," + joystickZ * 25 + "px)";
+  }
+  view.stick.addEventListener("pointerdown", (event) => {
+    joystick !== null || mode !== "play" || (joystick = event.pointerId, view.stick.setPointerCapture(event.pointerId), moveStick(event));
+  });
+  view.stick.addEventListener("pointermove", (event) => {
+    joystick === event.pointerId && moveStick(event);
+  });
+  view.jump.addEventListener("pointerdown", (event) => {
+    touchJump !== null || mode !== "play" || (touchJump = event.pointerId, view.jump.setPointerCapture(event.pointerId), view.jump.classList.add("active"), jumpQueued = !0);
+  });
+  for (let name of ["pointerup", "pointercancel", "lostpointercapture"])
+    view.stick.addEventListener(name, (event) => {
+      joystick === event.pointerId && (joystick = null, joystickX = 0, joystickZ = 0, view.knob.style.transform = "");
+    }), view.jump.addEventListener(name, (event) => {
+      touchJump === event.pointerId && (touchJump = null, view.jump.classList.remove("active"));
+    });
+  function showGraphicsError(lost) {
+    contextLost = !0, showDialog(
+      "error",
+      lost ? "3D \u756B\u9762\u5DF2\u4E2D\u65B7" : "\u7121\u6CD5\u555F\u52D5 3D \u756B\u9762",
+      lost ? "\u91CD\u65B0\u8F09\u5165\u5373\u53EF\u6062\u5FA9\u904A\u6232\uFF0C\u4E26\u5F9E\u5DF2\u5132\u5B58\u7684\u95DC\u5361\u7E7C\u7E8C\u3002" : "\u8ACB\u4F7F\u7528\u652F\u63F4 WebGL \u7684 Chrome \u6216 Edge \u958B\u555F\uFF0C\u4E26\u78BA\u8A8D\u700F\u89BD\u5668\u5DF2\u555F\u7528\u5716\u5F62\u52A0\u901F\u3002",
+      [["\u91CD\u65B0\u8F09\u5165", () => location.reload()]]
+    );
+  }
+  view.canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault(), showGraphicsError(!0);
+  });
+  updateMenu();
+  updateSound();
+  try {
+    graphics = new Graphics(view.canvas), scene = new GameScene(graphics, run), requestAnimationFrame(animate);
+  } catch (error) {
+    console.error(error), showGraphicsError(!1);
+  }
+})();
+</script>
+</body>
+</html>
