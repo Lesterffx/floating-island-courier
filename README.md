@@ -8,11 +8,11 @@
 
 | 開場畫面 | 晨風群島 · 跨島跳躍 |
 | --- | --- |
-| ![《浮島信使》的開場畫面](screenshots/01-start.webp) | ![信使跳向晨風群島的第一座浮島](screenshots/02-morning.webp) |
+| ![《浮島信使》的開場畫面](screenshots/01-start.png) | ![信使跳向晨風群島的第一座浮島](screenshots/02-morning.png) |
 
 | 流雲棧橋 · 搭乘移動平台 | 天穹燈塔 · 越過巡遊電弧 |
 | --- | --- |
-| ![信使站在流雲棧橋的移動平台](screenshots/03-cloud-bridge.webp) | ![信使跳過巡遊電弧前往天穹燈塔](screenshots/04-lighthouse.webp) |
+| ![信使站在流雲棧橋的移動平台](screenshots/03-cloud-bridge.png) | ![信使跳過巡遊電弧前往天穹燈塔](screenshots/04-lighthouse.png) |
 
 ## 關卡
 
